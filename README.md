@@ -1,4 +1,4 @@
-# Florr Petal Gacha (Pass 1.1)
+# Florr Petal Gacha
 
 Open `index.html` in a modern browser. The prototype uses localStorage and does not require a server.
 
