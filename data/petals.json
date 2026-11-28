@@ -1,0 +1,2025 @@
+{
+ "version": 1,
+ "rarityOrder": [
+  "Common",
+  "Unusual",
+  "Rare",
+  "Epic",
+  "Legendary",
+  "Mythic",
+  "Ultra",
+  "Super",
+  "Eternal",
+  "Unique"
+ ],
+ "petals": [
+  {
+   "id": "air",
+   "name": "Air",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "amulet",
+   "name": "Amulet",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "ankh",
+   "name": "Ankh",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "antennae",
+   "name": "Antennae",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "wiki+screenshot"
+  },
+  {
+   "id": "mecha-antennae",
+   "name": "Mecha Antennae",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "bandage",
+   "name": "Bandage",
+   "startingRarity": "Mythic",
+   "availableRarities": [
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "basic",
+   "name": "Basic",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "basil",
+   "name": "Basil",
+   "startingRarity": "Mythic",
+   "availableRarities": [
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "wiki+screenshot"
+  },
+  {
+   "id": "battery",
+   "name": "Battery",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "bean",
+   "name": "Bean",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "blueberries",
+   "name": "Blueberries",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "bone",
+   "name": "Bone",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "broccoli",
+   "name": "Broccoli",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "bubble",
+   "name": "Bubble",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "magic-bubble",
+   "name": "Magic Bubble",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "light-bulb",
+   "name": "Light Bulb",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "bur",
+   "name": "Bur",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "cactus",
+   "name": "Cactus",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "magic-cactus",
+   "name": "Magic Cactus",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "card",
+   "name": "Card",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "carrot",
+   "name": "Carrot",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "poker-chip",
+   "name": "Poker Chip",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "claw",
+   "name": "Claw",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "clay",
+   "name": "Clay",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "clover",
+   "name": "Clover",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "cogwheel",
+   "name": "Cogwheel",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "coin",
+   "name": "Coin",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "compass",
+   "name": "Compass",
+   "startingRarity": "Ultra",
+   "availableRarities": [
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "coral",
+   "name": "Coral",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "corn",
+   "name": "Corn",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "corruption",
+   "name": "Corruption",
+   "startingRarity": "Ultra",
+   "availableRarities": [
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "cotton",
+   "name": "Cotton",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "magic-cotton",
+   "name": "Magic Cotton",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "crown",
+   "name": "Crown",
+   "startingRarity": "Unique",
+   "availableRarities": [
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "specialCase": "Exists only at Unique rarity (not documented in cached wiki; verify)",
+   "needsVerification": true
+  },
+  {
+   "id": "crown-pharaoh",
+   "name": "Crown (pharaoh icon)",
+   "startingRarity": "Unique",
+   "availableRarities": [
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "specialCase": "Exists only at Unique rarity (not documented in cached wiki; verify)",
+   "needsVerification": true
+  },
+  {
+   "id": "cutter",
+   "name": "Cutter",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "dahlia",
+   "name": "Dahlia",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "dandelion",
+   "name": "Dandelion",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "dice",
+   "name": "Dice",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "disc",
+   "name": "Disc",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "domino",
+   "name": "Domino",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "dust",
+   "name": "Dust",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "ant-egg",
+   "name": "Ant Egg",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "beetle-egg",
+   "name": "Beetle Egg",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "fang",
+   "name": "Fang",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "faster",
+   "name": "Faster",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "fragment",
+   "name": "Fragment",
+   "startingRarity": "Mythic",
+   "availableRarities": [
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "glass",
+   "name": "Glass",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "goggles",
+   "name": "Goggles",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "grapes",
+   "name": "Grapes",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "heavy",
+   "name": "Heavy",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "honey",
+   "name": "Honey",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "iris",
+   "name": "Iris",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "jelly",
+   "name": "Jelly",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "laser",
+   "name": "Laser",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "leaf",
+   "name": "Leaf",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "leaf-grey",
+   "name": "Leaf (grey icon)",
+   "startingRarity": "Mythic",
+   "availableRarities": [
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "magic-leaf",
+   "name": "Magic Leaf",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "golden-leaf",
+   "name": "Golden Leaf",
+   "startingRarity": "Legendary",
+   "availableRarities": [
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "lentil",
+   "name": "Lentil",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "light",
+   "name": "Light",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "lightning",
+   "name": "Lightning",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "lotus",
+   "name": "Lotus",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "magic-eye",
+   "name": "Magic Eye",
+   "startingRarity": "Mythic",
+   "availableRarities": [
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "magnet",
+   "name": "Magnet",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "dark-mark",
+   "name": "Dark Mark",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "mimic",
+   "name": "Mimic",
+   "startingRarity": "Ultra",
+   "availableRarities": [
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "missile",
+   "name": "Missile",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "magic-missile",
+   "name": "Magic Missile",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "mecha-missile",
+   "name": "Mecha Missile",
+   "startingRarity": "Mythic",
+   "availableRarities": [
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "mjolnir",
+   "name": "Mjölnir",
+   "startingRarity": "Unique",
+   "availableRarities": [
+    "Unique"
+   ],
+   "rarityBasis": "wiki+screenshot",
+   "specialCase": "Exists only at Unique rarity (wiki-documented)"
+  },
+  {
+   "id": "monstera",
+   "name": "Monstera",
+   "startingRarity": "Legendary",
+   "availableRarities": [
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "moon-rock",
+   "name": "Moon Rock",
+   "startingRarity": "Ultra",
+   "availableRarities": [
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "nazar-amulet",
+   "name": "Nazar Amulet",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "orange",
+   "name": "Orange",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "mana-orb",
+   "name": "Mana Orb",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "pearl",
+   "name": "Pearl",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "peas",
+   "name": "Peas",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "pincer",
+   "name": "Pincer",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "plank",
+   "name": "Plank",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "pollen",
+   "name": "Pollen",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "poo",
+   "name": "Poo",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "mysterious-powder",
+   "name": "Mysterious Powder",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "privet-berry",
+   "name": "Privet Berry",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "relic",
+   "name": "Relic",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "rice",
+   "name": "Rice",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "rock",
+   "name": "Rock",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "root",
+   "name": "Root",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "rose",
+   "name": "Rose",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "rubber",
+   "name": "Rubber",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "sacrifice",
+   "name": "Sacrifice",
+   "startingRarity": "Super",
+   "availableRarities": [
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "salt",
+   "name": "Salt",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "sand",
+   "name": "Sand",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "sawblade",
+   "name": "Sawblade",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "shell",
+   "name": "Shell",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "shovel",
+   "name": "Shovel",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "soil",
+   "name": "Soil",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "splitter",
+   "name": "Splitter",
+   "startingRarity": "Super",
+   "availableRarities": [
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "sponge",
+   "name": "Sponge",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "square",
+   "name": "Square",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "starfish",
+   "name": "Starfish",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "mysterious-stick",
+   "name": "Mysterious Stick",
+   "startingRarity": "Epic",
+   "availableRarities": [
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "magic-stick",
+   "name": "Magic Stick",
+   "startingRarity": "Epic",
+   "availableRarities": [
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "stinger",
+   "name": "Stinger",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "blood-stinger",
+   "name": "Blood Stinger",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "magic-stinger",
+   "name": "Magic Stinger",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "talisman-of-evasion",
+   "name": "Talisman of Evasion",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "third-eye",
+   "name": "Third Eye",
+   "startingRarity": "Mythic",
+   "availableRarities": [
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "tomato",
+   "name": "Tomato",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "totem",
+   "name": "Totem",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "triangle",
+   "name": "Triangle",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "uranium",
+   "name": "Uranium",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "wax",
+   "name": "Wax",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "web",
+   "name": "Web",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "web-star",
+   "name": "Web (blue star icon)",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color",
+   "needsVerification": true
+  },
+  {
+   "id": "wing",
+   "name": "Wing",
+   "startingRarity": "Common",
+   "availableRarities": [
+    "Common",
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "yggdrasil",
+   "name": "Yggdrasil",
+   "startingRarity": "Legendary",
+   "availableRarities": [
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "yin-yang",
+   "name": "Yin Yang",
+   "startingRarity": "Rare",
+   "availableRarities": [
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  },
+  {
+   "id": "yucca",
+   "name": "Yucca",
+   "startingRarity": "Unusual",
+   "availableRarities": [
+    "Unusual",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Ultra",
+    "Super",
+    "Eternal",
+    "Unique"
+   ],
+   "rarityBasis": "screenshot tile color"
+  }
+ ]
+}
