@@ -8,8 +8,13 @@
  async function signOut(){need();var x=await client.auth.signOut();if(x.error)throw x.error}
  async function getSession(){need();var x=await client.auth.getSession();if(x.error)throw x.error;return x.data.session}
  async function load(){need();var session=await getSession();if(!session)return null;var uid=session.user.id;
-  var results=await Promise.all([client.from("player_profiles").select("packs,pack_updated_at,total_pulls,openings").eq("user_id",uid).single(),client.from("player_cards").select("id,petal_id,rarity,finish,acquired_at").eq("user_id",uid).order("acquired_at",{ascending:true}),client.from("pull_history").select("id,opening_id,petal_id,rarity,finish,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(50)]);
-  results.forEach(function(x){if(x.error)throw x.error});var profile=results[0].data,rows=results[1].data||[],history=results[2].data||[],state={inventory:{},stats:{totalPulls:profile.total_pulls||0,openings:profile.openings||0},order:0,packs:profile.packs,packUpdatedAt:profile.pack_updated_at,pullHistory:history};
+  // Load cards independently so a missing profile/history record cannot hide owned cards.
+  var cards=await client.from("player_cards").select("id,petal_id,rarity,finish,acquired_at").eq("user_id",uid).order("acquired_at",{ascending:true});
+  if(cards.error)throw new Error("Could not load your cards: "+cards.error.message);
+  var profileResult=await client.from("player_profiles").select("packs,pack_updated_at,total_pulls,openings").eq("user_id",uid).maybeSingle();
+  var historyResult=await client.from("pull_history").select("id,opening_id,petal_id,rarity,finish,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(50);
+  var warnings=[];if(profileResult.error)warnings.push("profile: "+profileResult.error.message);if(historyResult.error)warnings.push("history: "+historyResult.error.message);
+  var profile=profileResult.data||{},rows=cards.data||[],history=historyResult.error?[]:(historyResult.data||[]),state={inventory:{},stats:{totalPulls:profile.total_pulls||0,openings:profile.openings||0},order:0,packs:profile.packs,packUpdatedAt:profile.pack_updated_at,pullHistory:history,loadedCardCount:rows.length,loadWarnings:warnings};
   rows.forEach(function(row){var k=row.petal_id+"|"+row.rarity+"|"+row.finish,e=state.inventory[k];if(e)e.qty++;else state.inventory[k]={petalId:row.petal_id,rarity:row.rarity,finish:row.finish,qty:1,first:++state.order}});return state;
  }
  async function openPack(){need();var x=await client.functions.invoke("open-pack",{body:{}});if(x.error)throw x.error;return x.data}
