@@ -16,7 +16,7 @@ This patch applies the requested strict/hidden policy to the catalog supplied in
 ## Pending records (hidden)
 The following remain in `data/petals.json` for future review and are not eligible for pulls or displayed in the collection book: 
 
-| ID | Display name | Proposed starting rarity |
+| ID | Display name | Starting rarity |
 |---|---|---|
 | `mecha-antennae` | Mecha Antennae | Rare |
 | `bandage` | Bandage | Mythic |
@@ -43,7 +43,7 @@ The following remain in `data/petals.json` for future review and are not eligibl
 | `magic-stinger` | Magic Stinger | Common |
 | `totem` | Totem | Unusual |
 | `triangle` | Triangle | Common |
-| `web-star` | Web (blue star icon) | Rare |
+| `web-star` | Electric Web | Rare |
 
 ## Changes made
 1. Pending entries are excluded from rarity pools and collection completion.
