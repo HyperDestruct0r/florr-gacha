@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Florr Petal Gacha</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header><h1>🌸 Petal Gacha</h1><nav id="nav"><button data-p="gacha" class="on">Gacha</button><button data-p="inventory">Inventory</button><button data-p="book">Collection Book</button><button data-p="profile">Profile</button></nav></header>
+<main>
+<section id="gacha" class="page on"><div class="panel center"><button id="openBtn" class="big">Open 5 Free Pulls</button><div id="actions"><button id="revealAll" hidden>Reveal all</button></div><div id="summary"></div><div id="reveal" class="grid5"></div></div><div class="panel"><h3>Rarity odds</h3><div id="odds"></div><h3>Finish odds</h3><div id="fodds"></div></div></section>
+<section id="inventory" class="page"><div class="panel bar"><select id="fR"></select><select id="fF"></select><select id="sort"><option value="rar-d">Rarity ↓</option><option value="rar-a">Rarity ↑</option><option value="name">Name</option><option value="qty">Quantity</option><option value="new">Newest</option></select></div><div id="invGrid" class="grid"></div></section>
+<section id="book" class="page"><div class="panel"><div id="bookPct"></div><div class="bar2"><i id="bookBar"></i></div><p class="note">Completion counts verified, pullable petal-rarity pairs only. Unverified catalog entries are hidden until reviewed. Dots: N = Normal, H = Holographic, G = Golden.</p></div><div id="bookList"></div></section>
+<section id="profile" class="page"><div class="panel"><div id="stats" class="stats"></div><button id="resetBtn" class="danger">Reset all progress</button></div></section>
+</main>
+<script src="data/petals.js"></script><script src="js/config.js"></script><script src="js/gacha.js"></script><script src="js/storage.js"></script><script src="js/ui.js"></script></body></html>
