@@ -8,6 +8,6 @@
  pullHistoryLimit:50,
  storageKey:"florr-gacha-v2",
  legacyStorageKey:"florr-gacha-v1",
- supabase:{url:"https://ctsncdbqfgxvuubufjlx.supabase.co",anonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0c25jZGJxZmd4dnV1YnVmamx4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjgyMTUsImV4cCI6MjExMTQwNDIxNX0.g7zIULUjEvxZkAy1EB1M05ePCZAvvk5hcgLLQmVamqY"},
+ supabase:{url:"YOUR_SUPABASE_PROJECT_URL",anonKey:"YOUR_SUPABASE_ANON_KEY"},
  colors:{Common:"#7eef6d",Unusual:"#ffe65d",Rare:"#4d52e3",Epic:"#861fde",Legendary:"#de1f1f",Mythic:"#1fdbde",Ultra:"#ff2b75",Super:"#2bffa3",Eternal:"#ffb3ff",Unique:"#777777"}};
  if(typeof module!=="undefined")module.exports=C;else r.CONFIG=C;})(this);
