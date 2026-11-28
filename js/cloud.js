@@ -1,15 +1,18 @@
 (function(r){
- var cfg=r.CONFIG&&r.CONFIG.supabase,client=null,readyCallbacks=[],authCallbacks=[];
- function configured(){return cfg&&cfg.url&&cfg.anonKey&&cfg.url.indexOf("YOUR_")!==0&&cfg.anonKey.indexOf("YOUR_")!==0&&r.supabase&&r.supabase.createClient}
- function init(){if(client||!configured())return;client=r.supabase.createClient(cfg.url,cfg.anonKey);client.auth.onAuthStateChange(function(_event,session){authCallbacks.forEach(function(fn){fn(session)})});readyCallbacks.splice(0).forEach(function(fn){fn()})}
- function onReady(fn){if(configured()){init();fn() } }
- function need(){init();if(!client)throw new Error("Supabase is not configured yet. Add your Project URL and anon/publishable key in js/config.js.")}
+ var cfg=r.CONFIG&&r.CONFIG.supabase,client=null,authCallbacks=[];
+ function configured(){return !!(cfg&&cfg.url&&cfg.anonKey&&cfg.url.indexOf("YOUR_")!==0&&cfg.anonKey.indexOf("YOUR_")!==0&&r.supabase&&r.supabase.createClient)}
+ function init(){if(!client&&configured()){client=r.supabase.createClient(cfg.url,cfg.anonKey);client.auth.onAuthStateChange(function(_event,session){authCallbacks.forEach(function(fn){fn(session)})})}}
+ function need(){init();if(!client)throw new Error("Supabase is not configured. Add your Project URL and public anon/publishable key in js/config.js.")}
  async function signUp(email,password){need();if(!email||!password)throw new Error("Enter an email and password.");if(password.length<6)throw new Error("Password must be at least 6 characters.");var x=await client.auth.signUp({email:email,password:password});if(x.error)throw x.error;return{needsEmail:!x.data.session}}
  async function signIn(email,password){need();var x=await client.auth.signInWithPassword({email:email,password:password});if(x.error)throw x.error;return x.data}
  async function signOut(){need();var x=await client.auth.signOut();if(x.error)throw x.error}
  async function getSession(){need();var x=await client.auth.getSession();if(x.error)throw x.error;return x.data.session}
- async function load(){need();var s=await getSession();if(!s) return null;var x=await client.from("player_saves").select("save_data").eq("user_id",s.user.id).maybeSingle();if(x.error)throw x.error;return x.data&&x.data.save_data?x.data.save_data:null}
- async function save(state){try{need();var s=await getSession();if(!s)return false;var x=await client.from("player_saves").upsert({user_id:s.user.id,save_data:state,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(x.error)throw x.error;return true}catch(e){console.warn("Cloud save failed:",e);return false}}
+ async function load(){need();var session=await getSession();if(!session)return null;var uid=session.user.id;
+  var results=await Promise.all([client.from("player_profiles").select("packs,pack_updated_at,total_pulls,openings").eq("user_id",uid).single(),client.from("player_cards").select("id,petal_id,rarity,finish,acquired_at").eq("user_id",uid).order("acquired_at",{ascending:true}),client.from("pull_history").select("id,opening_id,petal_id,rarity,finish,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(50)]);
+  results.forEach(function(x){if(x.error)throw x.error});var profile=results[0].data,rows=results[1].data||[],history=results[2].data||[],state={inventory:{},stats:{totalPulls:profile.total_pulls||0,openings:profile.openings||0},order:0,packs:profile.packs,packUpdatedAt:profile.pack_updated_at,pullHistory:history};
+  rows.forEach(function(row){var k=row.petal_id+"|"+row.rarity+"|"+row.finish,e=state.inventory[k];if(e)e.qty++;else state.inventory[k]={petalId:row.petal_id,rarity:row.rarity,finish:row.finish,qty:1,first:++state.order}});return state;
+ }
+ async function openPack(){need();var x=await client.functions.invoke("open-pack",{body:{}});if(x.error)throw x.error;return x.data}
  function onAuthChange(fn){authCallbacks.push(fn)}
- r.Cloud={isConfigured:configured,onReady:onReady,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,save:save};
+ r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,openPack:openPack};
 })(window);

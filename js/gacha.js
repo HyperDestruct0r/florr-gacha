@@ -32,7 +32,7 @@ function discoveredCombos(s){var d={};Object.keys(s.inventory).forEach(function(
 function completion(db,cfg,s){var all=pullableCombos(db,cfg),d=discoveredCombos(s),n=all.filter(function(c){return d[c]}).length;
  return{found:n,total:all.length,pct:all.length?100*n/all.length:0}}
 function profile(db,cfg,s){var inv=Object.keys(s.inventory).map(function(k){return s.inventory[k]}).filter(function(e){var petal=db.petals.find(function(p){return p.id===e.petalId});return petal&&isVerified(petal)}),u={};
- var cards=0,h=0,g=0;inv.forEach(function(e){cards+=e.qty;u[e.petalId]=1;if(e.finish==="Holographic")h++;if(e.finish==="Golden")g++});
+ var cards=0,h=0,g=0;inv.forEach(function(e){cards+=e.qty;u[e.petalId]=1;if(e.finish==="Holographic")h+=e.qty;if(e.finish==="Golden")g+=e.qty});
  return{totalPulls:s.stats.totalPulls,openings:s.stats.openings,cards:cards,uniquePetals:Object.keys(u).length,holo:h,gold:g,completion:completion(db,cfg,s)}}
 function visiblePetals(db){return db.petals.filter(isVerified)}
 var API={isVerified:isVerified,visiblePetals:visiblePetals,weighted:weighted,oddsTotalUnits:oddsTotalUnits,SCALE:SCALE,eligible:eligible,validatePull:validatePull,pullOne:pullOne,openPack:openPack,key:key,newState:newState,addPull:addPull,applyOpening:applyOpening,pullableCombos:pullableCombos,completion:completion,profile:profile};
