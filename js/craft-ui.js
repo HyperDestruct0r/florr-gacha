@@ -106,7 +106,7 @@ function showResult(res){
  p.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 async function errorMessage(e){var msg=e&&e.message||"Crafting failed.",definitive=false;
- try{if(e&&e.context&&typeof e.context.json==="function"){var b=await e.context.json();definitive=true;if(b&&b.error)msg=b.error}}catch(_){}
+ try{if(e&&e.context&&typeof e.context.json==="function"){var b=await e.context.json();definitive=true;if(b&&b.error)msg=b.error+(b.detail?" ["+b.detail+"]":"")}}catch(_){}
  return{msg:msg.replace(/^FunctionsHttpError: /,""),definitive:definitive}}
 async function doCraft(){
  var ev=X.evaluate(C,DB,sel,target);if(!ev.ready||busy)return;
