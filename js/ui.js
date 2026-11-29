@@ -43,9 +43,9 @@ if(window.Cloud&&Cloud.isConfigured()){Cloud.onAuthChange(function(session){rend
  $("signInBtn").onclick=async function(){try{authStatus("Logging in…");await Cloud.signIn($("authEmail").value.trim(),$("authPassword").value);renderAuth(await Cloud.getSession());await refreshCloud();cur=[];$("reveal").innerHTML="";$("summary").textContent="";authStatus("Cloud inventory loaded: "+(state.loadedCardCount||0)+" card(s).")}catch(e){authStatus(e.message)}};
  $("signOutBtn").onclick=async function(){try{await Cloud.signOut();state=G.newState();S.reset(C,store);cur=[];$("reveal").innerHTML="";$("summary").textContent="";inv();book();prof();renderAuth(null);if(window.CraftUI)CraftUI.onState()}catch(e){authStatus(e.message)}};
 }else{["signUpBtn","signInBtn"].forEach(function(id){$(id).disabled=true});authStatus("Supabase is not configured yet. Add the project URL and public anon key in js/config.js.")}
-function show(p){document.querySelectorAll(".page").forEach(function(x){x.classList.toggle("on",x.id===p)});document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.p===p)});
- if(p==="inventory")inv();if(p==="book")book();if(p==="profile")prof();if(p==="history")renderHistory();if(p==="craft"&&window.CraftUI)CraftUI.onShow()}
+function show(p){document.querySelectorAll(".page").forEach(function(x){x.classList.toggle("on",x.id===p)});var navKey=p==="player"?"leaderboard":p;document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.p===navKey)});
+ if(p==="inventory")inv();if(p==="book")book();if(p==="profile")prof();if(p==="history")renderHistory();if(p==="craft"&&window.CraftUI)CraftUI.onShow();if(p==="leaderboard"&&window.SocialUI)SocialUI.onShowLeaderboard()}
 document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){show(b.dataset.p)}});
-window.UIKit={card:card,byId:byId,refreshCloud:refreshCloud,getState:function(){return state}};
+window.UIKit={show:show,card:card,byId:byId,refreshCloud:refreshCloud,getState:function(){return state}};
 setInterval(renderPackStatus,1000);
 })();

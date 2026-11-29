@@ -25,9 +25,18 @@
   rows.forEach(function(row){var k=row.petal_id+"|"+row.rarity+"|"+row.finish,e=state.inventory[k];if(e)e.qty++;else state.inventory[k]={petalId:row.petal_id,rarity:row.rarity,finish:row.finish,qty:1,first:++state.order}});return state;
  }
  async function openPack(){need();var x=await client.functions.invoke("open-pack",{body:{}});if(x.error)throw x.error;return x.data}
+
+ function friendly(e){var m=(e&&e.message)||"Request failed.",x=/^([A-Z_]+):\s*([\s\S]*)$/.exec(m);var err=new Error(x?x[2]:m);err.code=x?x[1]:null;return err}
+ async function rpc(name,args){need();var x=await client.rpc(name,args||{});if(x.error)throw friendly(x.error);return x.data}
+ async function getMyUsername(){need();var session=await getSession();if(!session)return null;var x=await client.from("player_usernames").select("username").eq("user_id",session.user.id).maybeSingle();if(x.error)throw new Error("Could not check your username: "+x.error.message);return x.data&&x.data.username?x.data.username:null}
+ async function claimUsername(name){var d=await rpc("claim_username",{p_username:name});return d&&d.username}
+ async function loadLeaderboard(category,limit,offset){return await rpc("get_leaderboard",{p_category:category,p_limit:limit,p_offset:offset})||[]}
+ async function loadMyLeaderboardEntry(category){var session=await getSession();if(!session)return null;var d=await rpc("get_my_leaderboard_entry",{p_category:category});return d&&d[0]||null}
+ async function loadPlayerProfile(username){var d=await rpc("get_player_profile",{p_username:username});return d&&d[0]||null}
+ async function searchPlayers(prefix){return await rpc("search_players",{p_prefix:prefix,p_limit:10})||[]}
  function onAuthChange(fn){authCallbacks.push(fn)}
  async function craft(requestId,cardIds,target){need();var body={requestId:requestId,cardIds:cardIds};if(target)body.target=target;var x=await client.functions.invoke("craft",{body:body});if(x.error)throw x.error;return x.data}
  async function loadCraftingHistory(){need();var session=await getSession();if(!session)return[];var x=await client.from("crafting_history").select("id,kind,created_at,petal_id,input_rarity,target_rarity,success,result_card_id,result_rarity,result_finish,destroyed_card_ids,returned_card_ids,escrowed_card_ids,finish_inheritance,unique_event").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(50);if(x.error)throw new Error("Could not load crafting history: "+x.error.message);return x.data||[]}
  async function loadOwnedUniques(){need();var session=await getSession();if(!session)return[];var x=await client.from("unique_ownership").select("petal_id").eq("owner_id",session.user.id);if(x.error)throw new Error("Could not load your Uniques: "+x.error.message);return(x.data||[]).map(function(r){return r.petal_id})}
- r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,openPack:openPack,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques};
+ r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,openPack:openPack,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers};
 })(window);

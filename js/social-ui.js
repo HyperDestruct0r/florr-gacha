@@ -1,0 +1,87 @@
+// Pass 1.5 UI: username gate, leaderboards, public profiles.
+// Presentation only. Scores, ranks and usernames are produced and validated by the database.
+(function(){
+var C=CONFIG,S=Scoring,$=function(i){return document.getElementById(i)};
+var LB={
+ value:{label:"Collection Value",desc:"Total score of the cards you currently own.",main:function(r){return[fmt(r.score),"points"]}},
+ cards:{label:"Total Cards",desc:"Number of cards currently owned.",main:function(r){return[fmt(r.total_cards),"cards"]}},
+ unique:{label:"Unique Collection",desc:"Number of Unique cards currently owned.",main:function(r){return[fmt(r.unique_cards),"Unique"]}},
+ completion:{label:"Collection Completion",desc:"Distinct petal-rarity combinations owned (duplicates and finishes count once).",main:function(r){return[fmt(r.distinct_combos),"pairs"]}}};
+var cat="value",offset=0,total=0,seq=0,myName=null,pageSize=C.leaderboard.pageSize;
+function fmt(n){return Number(n).toLocaleString("en-US")}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function cloudOn(){return window.Cloud&&Cloud.isConfigured()}
+
+// ---------------- username gate ----------------
+function gateValidate(){var n=$("gateName").value,p=S.usernameProblem(n);$("gateBtn").disabled=!!p;$("gateHint").textContent=p&&n?p:"Letters, numbers and underscores only. Case does not matter for uniqueness.";$("gateError").textContent=""}
+async function gateSubmit(){
+ var n=$("gateName").value.trim();if(S.usernameProblem(n))return;
+ if(!window.confirm('Your username will be "'+n+'" permanently. It cannot be changed afterwards. Continue?'))return;
+ $("gateBtn").disabled=true;$("gateError").textContent="Saving…";
+ try{var name=await Cloud.claimUsername(n);setName(name);$("gateError").textContent=""}
+ catch(e){$("gateError").textContent=e.message||"Could not save your username.";$("gateBtn").disabled=false}}
+function setName(n){myName=n;$("usernameGate").hidden=!!n||!isSigned;$("accountUsernameRow").hidden=!n;$("accountUsername").textContent=n||""}
+var isSigned=false;
+async function checkSession(session){
+ isSigned=!!(session&&session.user);
+ if(!isSigned){setName(null);$("usernameGate").hidden=true;return}
+ try{var n=await Cloud.getMyUsername();setName(n);if(!n){$("gateName").value="";gateValidate();$("gateName").focus()}}
+ catch(e){$("usernameGate").hidden=true;var a=$("authStatus");if(a)a.textContent=e.message+" (Have the Pass 1.5 SQL migrations been run?)"}}
+
+// ---------------- leaderboards ----------------
+function tabs(){var t=$("lbTabs");t.innerHTML="";C.leaderboard.categories.forEach(function(k){var b=el("button",k===cat?"on":"",LB[k].label);b.type="button";b.setAttribute("role","tab");b.onclick=function(){cat=k;offset=0;tabs();loadLb()};t.appendChild(b)});$("lbDesc").textContent=LB[cat].desc}
+function openPlayer(name){location.hash="#player/"+encodeURIComponent(name)}
+function row(r){
+ var d=el("div","lb-row"+(myName&&r.username.toLowerCase()===myName.toLowerCase()?" me":""));d.tabIndex=0;d.setAttribute("role","link");
+ var m=LB[cat].main(r);d.appendChild(el("div","lb-rank","#"+fmt(r.rank)));d.appendChild(el("div","lb-name",r.username));d.appendChild(el("div","lb-main",m[0]+" "+m[1]));
+ d.appendChild(el("div","lb-sub","Score "+fmt(r.score)+" · Cards "+fmt(r.total_cards)+" · Unique "+fmt(r.unique_cards)+" · Pairs "+fmt(r.distinct_combos)));
+ d.onclick=function(){openPlayer(r.username)};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(r.username)}};return d}
+async function loadLb(){
+ var my=++seq,box=$("lbList");box.innerHTML="";box.appendChild(el("p","note","Loading…"));$("lbPrev").disabled=$("lbNext").disabled=true;
+ if(!cloudOn()){box.innerHTML="";box.appendChild(el("p","note lb-err","Supabase is not configured."));return}
+ try{
+  var rows=await Cloud.loadLeaderboard(cat,pageSize,offset);if(my!==seq)return;
+  box.innerHTML="";total=rows.length?Number(rows[0].total_players):0;
+  if(!rows.length){box.appendChild(el("p","note",offset?"No more players.":"No players on the leaderboard yet."))}
+  rows.forEach(function(r){box.appendChild(row(r))});
+  var pages=Math.max(1,Math.ceil(total/pageSize));$("lbPage").textContent="Page "+(Math.floor(offset/pageSize)+1)+" of "+pages+" · "+fmt(total)+" players";
+  $("lbPrev").disabled=offset<=0;$("lbNext").disabled=offset+pageSize>=total;
+ }catch(e){if(my!==seq)return;box.innerHTML="";var p=el("p","note lb-err","Could not load the leaderboard: "+e.message),b=el("button","","Retry");b.type="button";b.onclick=loadLb;box.appendChild(p);box.appendChild(b);$("lbPage").textContent=""}
+ loadMine(my)}
+async function loadMine(my){
+ var m=$("lbMine");m.hidden=true;if(!isSigned||!myName)return;
+ try{var e=await Cloud.loadMyLeaderboardEntry(cat);if(my!==seq||!e)return;m.hidden=false;m.innerHTML="";var w=el("div","lb-mine");w.appendChild(el("b","","Your rank: #"+fmt(e.rank)+" of "+fmt(e.total_players)));var mm=LB[cat].main(e);w.appendChild(el("span","",e.username+" · "+mm[0]+" "+mm[1]));var b=el("button","","View my profile");b.type="button";b.onclick=function(){openPlayer(e.username)};w.appendChild(b);m.appendChild(w)}catch(_){}}
+async function doSearch(){
+ var q=$("lbSearch").value.trim(),out=$("lbSearchResults");out.innerHTML="";if(!q)return;
+ try{var r=await Cloud.searchPlayers(q);if(!r.length)out.appendChild(el("span","note","No players found."));r.forEach(function(x){var b=el("button","",x.username);b.type="button";b.onclick=function(){openPlayer(x.username)};out.appendChild(b)})}catch(e){out.appendChild(el("span","note lb-err",e.message))}}
+function scoreTable(){var t=$("scoreTable");if(t.childNodes.length)return;C.scoring.rarityOrder.slice().reverse().forEach(function(r){var d=el("div","",r);d.style.borderLeft="4px solid "+(C.colors[r]||"#999");d.appendChild(el("b","",fmt(C.scoring.rarityPoints[r])));t.appendChild(d)});
+ Object.keys(C.scoring.finishMultipliers).forEach(function(f){var d=el("div","",f+" finish");d.appendChild(el("b","","×"+C.scoring.finishMultipliers[f]));t.appendChild(d)})}
+
+// ---------------- public profile ----------------
+async function showProfile(name){
+ UIKit.show("player");var body=$("playerBody");body.innerHTML="";body.appendChild(el("div","panel","Loading profile…"));
+ try{
+  var p=await Cloud.loadPlayerProfile(name);body.innerHTML="";
+  if(!p){body.appendChild(el("div","panel","Player not found."));return}
+  var head=el("div","panel profile-head");head.appendChild(el("h2","",p.username));head.appendChild(el("p","note","Member since "+new Date(p.member_since+"T00:00:00Z").toLocaleDateString(undefined,{timeZone:"UTC",year:"numeric",month:"long",day:"numeric"})));body.appendChild(head);
+  var st=el("div","panel"),g=el("div","stats");
+  [["Collection score",fmt(p.score)],["Total cards",fmt(p.total_cards)],["Petal-rarity pairs",fmt(p.distinct_combos)],["Unique cards",fmt(p.unique_cards)],["Highest rarity",p.highest_rarity||"None yet"]].forEach(function(x){var d=el("div","",x[0]);d.appendChild(el("b","",x[1]));g.appendChild(d)});st.appendChild(el("h3","","Collection"));st.appendChild(g);body.appendChild(st);
+  var rk=el("div","panel"),g2=el("div","stats");rk.appendChild(el("h3","","Leaderboard positions"));
+  C.leaderboard.categories.forEach(function(k){var d=el("div","",LB[k].label);d.appendChild(el("b","",p.ranks&&p.ranks[k]?"#"+fmt(p.ranks[k])+" / "+fmt(p.total_players):"—"));g2.appendChild(d)});rk.appendChild(g2);body.appendChild(rk);
+  var rc=el("div","panel"),g3=el("div","rar-grid");rc.appendChild(el("h3","","Cards by rarity"));
+  C.scoring.rarityOrder.slice().reverse().forEach(function(r){var d=el("div","",r);d.style.setProperty("--c",C.colors[r]||"#999");d.appendChild(el("b","",fmt((p.rarity_counts||{})[r]||0)));g3.appendChild(d)});rc.appendChild(g3);body.appendChild(rc);
+ }catch(e){body.innerHTML="";var pn=el("div","panel lb-err","Could not load profile: "+e.message);body.appendChild(pn)}}
+function route(){var m=/^#player\/(.+)$/.exec(location.hash);if(m){try{showProfile(decodeURIComponent(m[1]))}catch(_){}}}
+
+// ---------------- wiring ----------------
+$("gateName").oninput=gateValidate;$("gateName").onkeydown=function(e){if(e.key==="Enter"&&!$("gateBtn").disabled)gateSubmit()};
+$("gateBtn").onclick=gateSubmit;$("gateSignOut").onclick=function(){$("signOutBtn").click()};
+$("lbPrev").onclick=function(){offset=Math.max(0,offset-pageSize);loadLb()};$("lbNext").onclick=function(){offset+=pageSize;loadLb()};
+$("lbSearchBtn").onclick=doSearch;$("lbSearch").onkeydown=function(e){if(e.key==="Enter")doSearch()};
+$("playerBack").onclick=function(){history.replaceState(null,"",location.pathname+location.search);UIKit.show("leaderboard")};
+$("viewMyProfile").onclick=function(){if(myName)openPlayer(myName)};
+window.addEventListener("hashchange",route);
+tabs();scoreTable();
+if(cloudOn()){Cloud.onAuthChange(function(s){checkSession(s)});Cloud.getSession().then(checkSession).catch(function(){}).then(route)}else route();
+window.SocialUI={onShowLeaderboard:function(){tabs();loadLb()}};
+})();
