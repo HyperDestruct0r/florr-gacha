@@ -41,3 +41,14 @@ input{background:var(--p2);color:var(--t);border:1px solid #454b65;border-radius
 .warnbox{background:#3a2a14;border:1px solid #b9822c;color:#ffe2b0;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.45}
 label.radio{flex-direction:row;align-items:flex-start;gap:8px;margin:6px 0;display:flex}label.radio input{margin:3px 0 0}
 .result-head.ok{color:#7eef6d}.result-head.bad{color:#ff7b7b}.res-sec{margin:12px 0}.res-sec h4{margin:0 0 6px}
+
+/* Pass 1.5 usernames, leaderboards, profiles */
+.gate{position:fixed;inset:0;background:#0b0d14f2;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}.gate[hidden]{display:none}
+.gate-box{background:var(--p);border-radius:16px;padding:20px;max-width:440px;width:100%}.gate-box h2{margin:0 0 8px}.gate-box input{width:100%;margin:5px 0}.gate-box label{display:flex;margin:10px 0 0}
+.gate-err{color:#ff7b7b;min-height:1.2em;font-size:13px}.gate-box .big{padding:12px 20px;font-size:16px}
+.lb-row{display:grid;grid-template-columns:52px 1fr auto;gap:4px 10px;align-items:center;padding:10px;border-bottom:1px solid #ffffff18;cursor:pointer;border-radius:8px}.lb-row:hover,.lb-row:focus{background:var(--p2);outline:0}
+.lb-rank{font-weight:800;font-size:18px;color:#b8f4d1}.lb-name{font-weight:700;overflow-wrap:anywhere}.lb-main{font-weight:800;text-align:right}.lb-sub{grid-column:2/4;color:var(--m);font-size:12px}
+.lb-row.me{background:#4d52e333}.lb-pager{justify-content:space-between;align-items:center;margin-top:10px}
+#lbTabs button{flex:1 1 130px}.lb-mine{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.lb-err{color:#ff7b7b}
+.profile-head h2{margin:0 0 4px;overflow-wrap:anywhere}.rar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.rar-grid div{border-left:4px solid var(--c);background:var(--p2);border-radius:8px;padding:8px 10px}.rar-grid b{display:block;font-size:18px}
+@media(max-width:640px){.lb-row{grid-template-columns:44px 1fr}.lb-main{grid-column:2;text-align:left}.lb-sub{grid-column:2}}
