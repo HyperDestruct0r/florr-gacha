@@ -22,7 +22,7 @@ function fillFilters(owned){
 function renderGrid(){
  var chosen=selIds(),craftable=X.craftableRarities(C),owned={},groups={};
  cards().forEach(function(c){
-  if(craftable.indexOf(c.rarity)<0||!K().byId[c.petalId])return;owned[c.petalId]=1;
+  if(craftable.indexOf(c.rarity)<0||!K().byId[c.petalId]||(window.TradeUI&&TradeUI.isReserved(c.id)))return;owned[c.petalId]=1;
   if(chosen[c.id])return;
   var k=c.petalId+"|"+c.rarity+"|"+c.finish,g=groups[k];if(g)g.ids.push(c.id);else groups[k]={rep:c,ids:[c.id]};
  });

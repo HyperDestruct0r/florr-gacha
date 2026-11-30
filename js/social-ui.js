@@ -63,7 +63,7 @@ async function showProfile(name){
  try{
   var p=await Cloud.loadPlayerProfile(name);body.innerHTML="";
   if(!p){body.appendChild(el("div","panel","Player not found."));return}
-  var head=el("div","panel profile-head");head.appendChild(el("h2","",p.username));head.appendChild(el("p","note","Member since "+new Date(p.member_since+"T00:00:00Z").toLocaleDateString(undefined,{timeZone:"UTC",year:"numeric",month:"long",day:"numeric"})));body.appendChild(head);
+  var head=el("div","panel profile-head");head.appendChild(el("h2","",p.username));head.appendChild(el("p","note","Member since "+new Date(p.member_since+"T00:00:00Z").toLocaleDateString(undefined,{timeZone:"UTC",year:"numeric",month:"long",day:"numeric"})));if(window.TradeUI&&isSigned&&myName&&p.username.toLowerCase()!==myName.toLowerCase()){var tb=el("button","","Propose a trade");tb.type="button";tb.onclick=function(){TradeUI.startWith(p.username)};head.appendChild(tb)}body.appendChild(head);
   var st=el("div","panel"),g=el("div","stats");
   [["Collection score",fmt(p.score)],["Total cards",fmt(p.total_cards)],["Petal-rarity pairs",fmt(p.distinct_combos)],["Unique cards",fmt(p.unique_cards)],["Highest rarity",p.highest_rarity||"None yet"]].forEach(function(x){var d=el("div","",x[0]);d.appendChild(el("b","",x[1]));g.appendChild(d)});st.appendChild(el("h3","","Collection"));st.appendChild(g);body.appendChild(st);
   var rk=el("div","panel"),g2=el("div","stats");rk.appendChild(el("h3","","Leaderboard positions"));

@@ -38,5 +38,15 @@
  async function craft(requestId,cardIds,target){need();var body={requestId:requestId,cardIds:cardIds};if(target)body.target=target;var x=await client.functions.invoke("craft",{body:body});if(x.error)throw x.error;return x.data}
  async function loadCraftingHistory(){need();var session=await getSession();if(!session)return[];var x=await client.from("crafting_history").select("id,kind,created_at,petal_id,input_rarity,target_rarity,success,result_card_id,result_rarity,result_finish,destroyed_card_ids,returned_card_ids,escrowed_card_ids,finish_inheritance,unique_event").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(50);if(x.error)throw new Error("Could not load crafting history: "+x.error.message);return x.data||[]}
  async function loadOwnedUniques(){need();var session=await getSession();if(!session)return[];var x=await client.from("unique_ownership").select("petal_id").eq("owner_id",session.user.id);if(x.error)throw new Error("Could not load your Uniques: "+x.error.message);return(x.data||[]).map(function(r){return r.petal_id})}
- r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,openPack:openPack,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers};
+ async function tradeList(){return await rpc("trade_list")}
+ async function tradeGet(id){return await rpc("trade_get",{p_trade_id:id})}
+ async function tradeCreate(username,cardIds){return await rpc("trade_create",{p_username:username,p_card_ids:cardIds})}
+ async function tradeSetCards(id,version,cardIds){return await rpc("trade_set_cards",{p_trade_id:id,p_expected_version:version,p_card_ids:cardIds})}
+ async function tradeAccept(id,version,itemsHash){return await rpc("trade_accept",{p_trade_id:id,p_version:version,p_items_hash:itemsHash})}
+ async function tradeDecline(id){return await rpc("trade_decline",{p_trade_id:id})}
+ async function tradeCancel(id){return await rpc("trade_cancel",{p_trade_id:id})}
+ async function tradeHistory(limit,offset){return await rpc("trade_history",{p_limit:limit,p_offset:offset})||[]}
+ async function tradeNotifications(limit){return await rpc("trade_notifications_list",{p_limit:limit})||[]}
+ async function tradeMarkRead(ids){return await rpc("trade_mark_notifications_read",{p_ids:ids||null})}
+ r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,openPack:openPack,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers,tradeList:tradeList,tradeGet:tradeGet,tradeCreate:tradeCreate,tradeSetCards:tradeSetCards,tradeAccept:tradeAccept,tradeDecline:tradeDecline,tradeCancel:tradeCancel,tradeHistory:tradeHistory,tradeNotifications:tradeNotifications,tradeMarkRead:tradeMarkRead};
 })(window);
