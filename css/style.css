@@ -52,3 +52,16 @@ label.radio{flex-direction:row;align-items:flex-start;gap:8px;margin:6px 0;displ
 #lbTabs button{flex:1 1 130px}.lb-mine{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.lb-err{color:#ff7b7b}
 .profile-head h2{margin:0 0 4px;overflow-wrap:anywhere}.rar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.rar-grid div{border-left:4px solid var(--c);background:var(--p2);border-radius:8px;padding:8px 10px}.rar-grid b{display:block;font-size:18px}
 @media(max-width:640px){.lb-row{grid-template-columns:44px 1fr}.lb-main{grid-column:2;text-align:left}.lb-sub{grid-column:2}}
+
+/* Pass 1.6 trading */
+.badge{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:9px;background:#de1f1f;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}.badge[hidden]{display:none}
+.tr-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px;border-bottom:1px solid #ffffff18;border-radius:8px;cursor:pointer}.tr-row:hover,.tr-row:focus{background:var(--p2);outline:0}.tr-row.need{background:#4d52e322}
+.tr-name{font-weight:700;overflow-wrap:anywhere}.tr-sub{grid-column:1/3;color:var(--m);font-size:12px}
+.chip-st{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--p2)}.chip-st.pending{background:#35507a}.chip-st.modified{background:#7a5a2a}.chip-st.accepted{background:#2a6a45}.chip-st.completed{background:#1f7a3a}.chip-st.declined,.chip-st.cancelled{background:#6a2a2a}.chip-st.expired{background:#444}
+.tr-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.tr-cols{grid-template-columns:1fr}}
+.tr-col{background:var(--p2);border-radius:12px;padding:10px}.tr-col h4{margin:0 0 6px}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.tr-tile{position:relative;cursor:default}.tr-tile .card{min-height:0}.tr-tile .static,.tr-tile .static .in{min-height:132px}
+.tr-tile.pick{cursor:pointer}.tr-tile.pick:hover{filter:brightness(1.15)}.tr-tile.gone{opacity:.45}.tr-tag{display:block;text-align:center;font-size:10px;color:var(--m);margin-top:2px}
+.tr-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tr-sum{background:var(--p2);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.tr-confirm{border:2px solid #4d52e3;border-radius:14px;padding:12px;margin:10px 0;background:#1b1e2b}.tr-note{padding:8px 10px;border-bottom:1px solid #ffffff18;font-size:13px}.tr-note.unread{font-weight:700;background:#4d52e322;cursor:pointer}.tr-note:not(.unread){cursor:pointer}
+.tr-hist{padding:10px;border-bottom:1px solid #ffffff18;font-size:13px}.tr-hist .cards{color:var(--m);font-size:12px;margin-top:3px}
