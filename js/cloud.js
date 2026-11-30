@@ -40,13 +40,15 @@
  async function loadOwnedUniques(){need();var session=await getSession();if(!session)return[];var x=await client.from("unique_ownership").select("petal_id").eq("owner_id",session.user.id);if(x.error)throw new Error("Could not load your Uniques: "+x.error.message);return(x.data||[]).map(function(r){return r.petal_id})}
  async function tradeList(){return await rpc("trade_list")}
  async function tradeGet(id){return await rpc("trade_get",{p_trade_id:id})}
- async function tradeCreate(username,cardIds){return await rpc("trade_create",{p_username:username,p_card_ids:cardIds})}
+ async function tradeCreate(username,cardIds,requestedIds){if(requestedIds&&requestedIds.length)return await rpc("trade_create",{p_username:username,p_card_ids:cardIds,p_requested_ids:requestedIds});return await rpc("trade_create",{p_username:username,p_card_ids:cardIds})}
  async function tradeSetCards(id,version,cardIds){return await rpc("trade_set_cards",{p_trade_id:id,p_expected_version:version,p_card_ids:cardIds})}
+ async function tradeSetRequested(id,version,requestedIds){return await rpc("trade_set_requested",{p_trade_id:id,p_expected_version:version,p_requested_ids:requestedIds})}
+ async function tradeLookupCollection(username,offset,limit){return await rpc("trade_lookup_collection",{p_username:username,p_offset:offset||0,p_limit:limit||200})}
  async function tradeAccept(id,version,itemsHash){return await rpc("trade_accept",{p_trade_id:id,p_version:version,p_items_hash:itemsHash})}
  async function tradeDecline(id){return await rpc("trade_decline",{p_trade_id:id})}
  async function tradeCancel(id){return await rpc("trade_cancel",{p_trade_id:id})}
  async function tradeHistory(limit,offset){return await rpc("trade_history",{p_limit:limit,p_offset:offset})||[]}
  async function tradeNotifications(limit){return await rpc("trade_notifications_list",{p_limit:limit})||[]}
  async function tradeMarkRead(ids){return await rpc("trade_mark_notifications_read",{p_ids:ids||null})}
- r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,openPack:openPack,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers,tradeList:tradeList,tradeGet:tradeGet,tradeCreate:tradeCreate,tradeSetCards:tradeSetCards,tradeAccept:tradeAccept,tradeDecline:tradeDecline,tradeCancel:tradeCancel,tradeHistory:tradeHistory,tradeNotifications:tradeNotifications,tradeMarkRead:tradeMarkRead};
+ r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,openPack:openPack,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers,tradeList:tradeList,tradeGet:tradeGet,tradeCreate:tradeCreate,tradeSetCards:tradeSetCards,tradeSetRequested:tradeSetRequested,tradeLookupCollection:tradeLookupCollection,tradeAccept:tradeAccept,tradeDecline:tradeDecline,tradeCancel:tradeCancel,tradeHistory:tradeHistory,tradeNotifications:tradeNotifications,tradeMarkRead:tradeMarkRead};
 })(window);
