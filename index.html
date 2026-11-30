@@ -20,7 +20,7 @@
 <div class="panel"><div id="lbList" aria-live="polite"></div><div class="bar lb-pager"><button id="lbPrev" type="button">← Previous</button><span id="lbPage" class="note"></span><button id="lbNext" type="button">Next →</button></div></div>
 <div class="panel"><h3>How scoring works</h3><p class="note">Score = rarity points × finish multiplier, counted for the cards you own right now. Ties are broken by how many Eternal, Unique, Super, Ultra, … Common cards you hold (all finishes), then by account id.</p><div id="scoreTable" class="stats"></div></div></section>
 <section id="trade" class="page">
-<div class="panel"><h3>Trading</h3><p class="note">Trade individual cards with other players. Both players must accept the exact same version of an offer, and the server performs the swap. Unique cards can never be traded. Offers expire after 48 hours.</p>
+<div class="panel"><h3>Trading</h3><p class="note">Send fixed trade proposals: choose what you want, then what you will give. Your offered cards are reserved until the recipient accepts, declines, or you cancel. You may have one outgoing proposal per recipient. Unique cards can never be traded. Proposals expire after 48 hours.</p>
 <div class="bar"><input id="trSearch" type="search" maxlength="16" placeholder="Find a player by username…" autocomplete="off"><button id="trSearchBtn" type="button">Search</button></div><div id="trSearchResults" class="row"></div><p id="trStatus" class="note" aria-live="polite"></p></div>
 <div class="panel"><h3>Active trades</h3><div id="trActive" aria-live="polite"></div></div>
 <div id="trDetail" class="panel" hidden></div>
