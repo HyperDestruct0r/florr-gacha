@@ -40,8 +40,8 @@ function statusLine(t){
 function needsResponse(t){return isActive(t.status)&&t.awaiting_me&&!t.my_accepted}
 function timeLeft(expiresAt,nowMs){var ms=new Date(expiresAt).getTime()-nowMs;if(!(ms>0))return"expired";var m=Math.floor(ms/60000),h=Math.floor(m/60),d=Math.floor(h/24);
  return d>=1?d+"d "+(h%24)+"h left":h>=1?h+"h "+(m%60)+"m left":Math.max(1,m)+"m left"}
-var NOTE={offer_received:"sent you a trade offer",offer_modified:"changed the offer",offer_accepted:"accepted the offer",trade_completed:"Trade completed with",offer_declined:"declined the offer",offer_cancelled:"cancelled the trade",trade_expired:"Trade expired with"};
+var NOTE={offer_received:"sent you a trade proposal",offer_modified:"changed the offer",offer_accepted:"accepted the offer",trade_completed:"Trade completed with",offer_declined:"declined your proposal",offer_cancelled:"cancelled the proposal",trade_expired:"Trade expired with",trade_cancelled_unavailable:"Your trade was automatically cancelled because requested cards became unavailable",trade_migrated_cancelled:"An existing trade was cancelled during a trading system update. Please send a new proposal"};
 function noteText(n){var who=n.other_username||"a player";
- if(n.kind==="trade_completed"||n.kind==="trade_expired")return NOTE[n.kind]+" "+who;return who+" "+(NOTE[n.kind]||"updated the trade")}
+ if(n.kind==="trade_completed"||n.kind==="trade_expired")return NOTE[n.kind]+" "+who;if(n.kind==="trade_cancelled_unavailable")return NOTE[n.kind]+".";if(n.kind==="trade_migrated_cancelled")return NOTE[n.kind]+".";return who+" "+(NOTE[n.kind]||"updated the trade")}
 var API={isActive:isActive,statusLabel:statusLabel,isTradable:isTradable,pickable:pickable,diff:diff,total:total,netScore:netScore,fmtSigned:fmtSigned,acceptBlocker:acceptBlocker,statusLine:statusLine,needsResponse:needsResponse,timeLeft:timeLeft,noteText:noteText,ACTIVE:ACTIVE,TERMINAL:TERMINAL};
 if(typeof module!=="undefined")module.exports=API;else r.Trading=API;})(this);
