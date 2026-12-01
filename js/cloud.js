@@ -1,8 +1,8 @@
 (function(r){
- var cfg=r.CONFIG&&r.CONFIG.supabase,client=null,authCallbacks=[];
- function configured(){return !!(cfg&&cfg.url&&cfg.anonKey&&cfg.url.indexOf("YOUR_")!==0&&cfg.anonKey.indexOf("YOUR_")!==0&&r.supabase&&r.supabase.createClient)}
- function init(){if(!client&&configured()){client=r.supabase.createClient(cfg.url,cfg.anonKey);client.auth.onAuthStateChange(function(_event,session){authCallbacks.forEach(function(fn){fn(session)})})}}
- function need(){init();if(!client)throw new Error("Supabase is not configured. Add your Project URL and public anon/publishable key in js/config.js.")}
+ var cfg=r.CONFIG&&r.CONFIG.supabase,client=null,authCallbacks=[],pendingPackRequestIds={};
+ function configured(){return !!(cfg&&cfg.url&&cfg.publishableKey&&cfg.url.indexOf("YOUR_")!==0&&cfg.publishableKey.indexOf("YOUR_")!==0&&r.supabase&&r.supabase.createClient)}
+ function init(){if(!client&&configured()){client=r.supabase.createClient(cfg.url,cfg.publishableKey);client.auth.onAuthStateChange(function(_event,session){authCallbacks.forEach(function(fn){fn(session)})})}}
+ function need(){init();if(!client)throw new Error("Supabase is not configured. Add your Project URL and publishable key in js/config.js.")}
  async function signUp(email,password){need();if(!email||!password)throw new Error("Enter an email and password.");if(password.length<6)throw new Error("Password must be at least 6 characters.");var x=await client.auth.signUp({email:email,password:password});if(x.error)throw x.error;return{needsEmail:!x.data.session}}
  async function signIn(email,password){need();var x=await client.auth.signInWithPassword({email:email,password:password});if(x.error)throw x.error;return x.data}
  async function signOut(){need();var x=await client.auth.signOut();if(x.error)throw x.error}
@@ -24,7 +24,21 @@
   var profile=profileResult.data||{},history=historyResult.error?[]:(historyResult.data||[]),state={inventory:{},stats:{totalPulls:profile.total_pulls||0,openings:profile.openings||0},order:0,packs:profile.packs,packUpdatedAt:profile.pack_updated_at,pullHistory:history,cards:rows.map(function(row){return{id:row.id,petalId:row.petal_id,rarity:row.rarity,finish:row.finish}}),loadedCardCount:rows.length,loadWarnings:warnings};
   rows.forEach(function(row){var k=row.petal_id+"|"+row.rarity+"|"+row.finish,e=state.inventory[k];if(e)e.qty++;else state.inventory[k]={petalId:row.petal_id,rarity:row.rarity,finish:row.finish,qty:1,first:++state.order}});return state;
  }
- async function openPack(){need();var x=await client.functions.invoke("open-pack",{body:{}});if(x.error)throw x.error;return x.data}
+ async function openPack(){
+  need();var session=await getSession();if(!session)throw new Error("Sign in to open packs.");
+  var pendingKey="florr.pendingPackOpeningRequestId:"+session.user.id,requestId=null;
+  try{requestId=localStorage.getItem(pendingKey)}catch(_){requestId=pendingPackRequestIds[session.user.id]}
+  if(!requestId)requestId=pendingPackRequestIds[session.user.id];
+  if(!requestId||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)){
+   requestId=crypto.randomUUID();
+  }
+  pendingPackRequestIds[session.user.id]=requestId;
+  try{localStorage.setItem(pendingKey,requestId)}catch(_){}
+  var x=await client.functions.invoke("open-pack",{body:{requestId:requestId}});
+  if(x.error)throw x.error;
+  delete pendingPackRequestIds[session.user.id];try{localStorage.removeItem(pendingKey)}catch(_){}
+  return x.data;
+ }
 
  function friendly(e){var m=(e&&e.message)||"Request failed.",x=/^([A-Z_]+):\s*([\s\S]*)$/.exec(m);var err=new Error(x?x[2]:m);err.code=x?x[1]:null;return err}
  async function rpc(name,args){need();var x=await client.rpc(name,args||{});if(x.error)throw friendly(x.error);return x.data}
