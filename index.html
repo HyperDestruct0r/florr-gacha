@@ -1,39 +1,205 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Florr Petal Gacha</title><link rel="stylesheet" href="css/style.css"></head><body>
-<header><h1>🌸 Petal Gacha</h1><nav id="nav"><button data-p="gacha" class="on">Gacha</button><button data-p="inventory">Inventory</button><button data-p="craft">Craft</button><button data-p="trade">Trade <span id="tradeBadge" class="badge" hidden></span></button><button data-p="leaderboard">Leaderboards</button><button data-p="history">Pull History</button><button data-p="book">Collection Book</button><button data-p="profile">Profile</button></nav></header>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101521">
+<meta name="description" content="Florr Gacha — open petal packs, build your collection, craft rarer petals and climb the leaderboards.">
+<title>Florr Gacha</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-gacha" viewBox="0 0 24 24"><path d="M6 3h12l1 3H5z"/><path d="M5 6l1 15h12l1-15"/><path d="M12 9.5l1.6 3.2 3.4.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4L7 13.2l3.4-.5z"/></symbol>
+<symbol id="i-collection" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="12.5" width="7" height="8" rx="1.5"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/></symbol>
+<symbol id="i-craft" viewBox="0 0 24 24"><path d="M4 8h10l2 2h4v3a4 4 0 0 1-4 4H9a5 5 0 0 1-5-5z"/><path d="M8 17v3h8v-3"/><path d="M7 4l3 3M13 3l-1 3"/></symbol>
+<symbol id="i-leaderboard" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5v1.5a3 3 0 0 0 3 3M16 5.5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></symbol>
+<symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.3 9.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
+<symbol id="i-flower" viewBox="0 0 24 24"><path d="M12 3l2.2 6L12 12 9.8 9zM12 21l-2.2-6L12 12l2.2 3zM3.8 7.5l6.2 1.7L12 12l-3.4.9zM20.2 16.5l-6.2-1.7L12 12l3.4-.9zM20.2 7.5l-4.8 4.1L12 12l.9-3.6zM3.8 16.5l4.8-4.1L12 12l-.9 3.6z"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+<symbol id="i-percent" viewBox="0 0 24 24"><path d="M18 6L6 18"/><circle cx="7.5" cy="7.5" r="2.3"/><circle cx="16.5" cy="16.5" r="2.3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+<symbol id="i-trade" viewBox="0 0 24 24"><path d="M5 8h13l-3-3M19 16H6l3 3"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4M12 8v4.5l3 1.8"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></symbol>
+<symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="6" width="10" height="14" rx="2"/><path d="M8 4h9a3 3 0 0 1 3 3v9"/></symbol>
+<symbol id="i-login" viewBox="0 0 24 24"><path d="M14 4.5h4.5a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H14M10 8l4 4-4 4M14 12H4"/></symbol>
+</defs></svg>
+
+<div class="app">
+<header class="topbar">
+ <button class="brand" type="button" data-p="gacha" aria-label="Florr Gacha — go to Gacha"><img src="assets/logo-icon.svg" alt="" width="36" height="36" class="brand-emblem"><img src="assets/wordmark.svg" alt="Florr Gacha" class="brand-word" height="20"></button>
+ <div class="topbar-right">
+  <span id="hdrPacks" class="chip-info" hidden data-tip="Unopened packs"><svg class="ic" aria-hidden="true"><use href="#i-gacha"/></svg><b id="hdrPackCount">0/10</b></span>
+  <button id="hdrProfile" class="profile-chip" type="button" data-p="profile" aria-label="Open profile"><span id="hdrAvatar" class="avatar" aria-hidden="true">?</span><span id="hdrName" class="profile-name">Sign in</span></button>
+ </div>
+</header>
+
+<aside class="sidebar" aria-label="Main navigation">
+ <nav id="nav" class="side-nav">
+  <button type="button" data-p="gacha" data-g="gacha" data-tip="Gacha" class="on"><svg class="ic" aria-hidden="true"><use href="#i-gacha"/></svg><span>Gacha</span></button>
+  <button type="button" data-p="inventory" data-g="collection" data-tip="Collection"><svg class="ic" aria-hidden="true"><use href="#i-collection"/></svg><span>Collection</span><span id="tradeBadge" class="badge" hidden></span></button>
+  <button type="button" data-p="craft" data-g="craft" data-tip="Crafting"><svg class="ic" aria-hidden="true"><use href="#i-craft"/></svg><span>Crafting</span></button>
+  <button type="button" data-p="leaderboard" data-g="leaderboard" data-tip="Leaderboard"><svg class="ic" aria-hidden="true"><use href="#i-leaderboard"/></svg><span>Leaderboard</span></button>
+  <button type="button" data-p="profile" data-g="profile" data-tip="Profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg><span>Profile</span></button>
+  <button type="button" data-p="shop" data-g="shop" data-tip="Shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg><span>Shop</span></button>
+  <button type="button" data-p="settings" data-g="settings" data-tip="Settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+ </nav>
+ <div class="side-foot"><button id="quickMute" type="button" class="icon-btn" aria-label="Mute sound effects" data-tip="Sound effects"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg></button><span class="ver" id="verLabel"></span></div>
+</aside>
+
 <div id="usernameGate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden><div class="gate-box"><h2 id="gateTitle">Choose your username</h2><p class="note">This is your permanent in-game name, shown on leaderboards and your public profile. It cannot be changed later.</p><label>Username <input id="gateName" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3–16 letters, numbers, _"></label><p id="gateHint" class="note">Letters, numbers and underscores only. Case does not matter for uniqueness.</p><div class="bar"><button id="gateBtn" class="big" type="button" disabled>Confirm username</button><button id="gateSignOut" type="button">Log out</button></div><p id="gateError" class="gate-err" aria-live="polite"></p></div></div>
-<main>
-<section id="gacha" class="page on"><div class="panel center"><div id="packStatus" class="pack-status">Sign in to view packs.</div><button id="openBtn" class="big" disabled>Open 5-Card Pack</button><div id="actions"><button id="revealAll" hidden>Reveal all</button></div><div id="summary"></div><div id="reveal" class="grid5"></div></div><div class="panel"><h3>Rarity odds</h3><div id="odds"></div><h3>Finish odds</h3><div id="fodds"></div></div></section>
-<section id="inventory" class="page"><div class="panel bar"><select id="fR"></select><select id="fF"></select><select id="sort"><option value="rar-d">Rarity ↓</option><option value="rar-a">Rarity ↑</option><option value="name">Name</option><option value="qty">Quantity</option><option value="new">Newest</option></select></div><div id="invGrid" class="grid"></div></section>
-<section id="craft" class="page">
-<div class="panel"><h3>Crafting</h3><p class="note">Combine <b>five cards of the same petal and rarity</b> to try for the next rarity. Every craft is decided on the server. Holographic or Golden cards can be mixed with Normal cards, but never with each other.</p>
-<div class="bar"><select id="cfP"></select><select id="cfR"></select><select id="cfF"></select></div></div>
-<div class="panel"><h3>Your cards</h3><p class="note">Click a card to add it to your craft. Eternal and Unique cards cannot be crafted further.</p><div id="craftGrid" class="grid"></div></div>
-<div class="panel"><h3>Selected cards (<span id="craftCount">0</span>/5)</h3><div id="craftSlots" class="grid5 slots"></div><div id="craftTarget"></div><div id="craftInfo" class="craft-info"></div><div id="craftWarn"></div>
-<div class="bar"><button id="craftBtn" class="big" disabled>Craft</button><button id="craftClear" type="button">Clear selection</button></div><p id="craftStatus" class="note" aria-live="polite"></p></div>
-<div id="craftResult" class="panel" hidden></div>
-<div class="panel"><h3>Crafting History</h3><p class="note">Your latest 50 crafts. Older records remain stored.</p><div id="craftHistory"></div></div>
+
+<main id="main">
+
+<section id="gacha" class="page on" aria-labelledby="gachaTitle">
+ <div class="page-head"><div><h1 id="gachaTitle">Gacha</h1><p class="sub">Open petal packs and see what the garden gives you.</p></div>
+  <div class="head-actions"><button id="ratesBtn" type="button" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-percent"/></svg>Drop rates</button></div></div>
+ <div class="gacha-grid">
+  <div class="panel stage">
+   <div class="stage-art"><img id="packArt" src="assets/pack.svg" alt="Petal Pack" width="240" height="330"></div>
+   <div class="stage-info">
+    <h2>Petal Pack</h2>
+    <p class="note">Five petals per pack. Each card rolls its own rarity and finish.</p>
+    <div id="packMeter" class="meter" role="img" aria-label="Packs"></div>
+    <div id="packStatus" class="pack-status">Sign in to view packs.</div>
+    <div id="packTimer" class="pack-timer" aria-live="off"></div>
+    <div class="stage-actions">
+     <button id="openBtn" class="big" type="button" disabled>Open Pack</button>
+     <div class="bulk-row"><button id="openFive" type="button" disabled>Open ×5</button><button id="openAll" type="button" disabled>Open all</button></div>
+    </div>
+    <p id="summary" class="note" aria-live="polite"></p>
+    <div id="signInCta" class="cta" hidden><p>Sign in to open server-verified packs and save your collection.</p><button id="ctaSignIn" type="button" class="primary">Sign in or create account</button></div>
+   </div>
+  </div>
+  <aside class="side-col">
+   <div class="panel"><h3>How packs work</h3><ul class="plain" id="packRules"></ul></div>
+   <div class="panel"><h3>Top of the table</h3><div id="miniOdds"></div><button type="button" class="ghost wide" id="ratesBtn2">See all drop rates</button></div>
+  </aside>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Recent pulls</h3><button type="button" class="ghost" data-p="history">Full history</button></div><div id="recentPulls"></div></div>
 </section>
-<section id="leaderboard" class="page"><div class="panel"><h3>Leaderboards</h3><div class="bar" id="lbTabs" role="tablist"></div>
-<p id="lbDesc" class="note"></p><div class="bar"><input id="lbSearch" type="search" maxlength="16" placeholder="Find a player…" autocomplete="off"><button id="lbSearchBtn" type="button">Search</button></div><div id="lbSearchResults" class="row"></div></div>
-<div id="lbMine" class="panel" hidden></div>
-<div class="panel"><div id="lbList" aria-live="polite"></div><div class="bar lb-pager"><button id="lbPrev" type="button">← Previous</button><span id="lbPage" class="note"></span><button id="lbNext" type="button">Next →</button></div></div>
-<div class="panel"><h3>How scoring works</h3><p class="note">Score = rarity points × finish multiplier, counted for the cards you own right now. Ties are broken by how many Eternal, Unique, Super, Ultra, … Common cards you hold (all finishes), then by account id.</p><div id="scoreTable" class="stats"></div></div></section>
-<section id="trade" class="page">
-<div class="panel"><h3>Trading</h3><p class="note">Send fixed trade proposals: choose what you want, then what you will give. Your offered cards are reserved until the recipient accepts, declines, or you cancel. You may have one outgoing proposal per recipient. Unique cards can never be traded. Proposals expire after 48 hours.</p>
-<div class="bar"><input id="trSearch" type="search" maxlength="16" placeholder="Find a player by username…" autocomplete="off"><button id="trSearchBtn" type="button">Search</button></div><div id="trSearchResults" class="row"></div><p id="trStatus" class="note" aria-live="polite"></p></div>
-<div class="panel"><h3>Active trades</h3><div id="trActive" aria-live="polite"></div></div>
-<div id="trDetail" class="panel" hidden></div>
-<div class="panel"><h3>Notifications</h3><div class="bar"><button id="trMarkRead" type="button">Mark all read</button></div><div id="trNotes"></div></div>
-<div class="panel"><h3>Trade history</h3><p class="note">Completed, declined, cancelled and expired trades.</p><div id="trHistory"></div><div class="bar"><button id="trHistMore" type="button" hidden>Load more</button></div></div>
+
+<section id="inventory" class="page" aria-labelledby="invTitle">
+ <div class="page-head"><div><h1 id="invTitle">Collection</h1><p class="sub">Every petal you own, with its rarity and finish.</p></div></div>
+ <div class="subtabs" data-group="collection"></div>
+ <div id="invStats" class="stat-strip"></div>
+ <div class="panel toolbar"><label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="invSearch" type="search" placeholder="Search petals…" autocomplete="off" aria-label="Search petals"></label><select id="fR" aria-label="Filter by rarity"></select><select id="fF" aria-label="Filter by finish"></select><select id="sort" aria-label="Sort"><option value="rar-d">Rarity ↓</option><option value="rar-a">Rarity ↑</option><option value="name">Name</option><option value="qty">Quantity</option><option value="new">Newest</option></select></div>
+ <div id="invGrid" class="grid"></div>
+ <div class="bar center-bar"><button id="invMore" type="button" hidden>Show more</button></div>
 </section>
-<section id="player" class="page"><div class="panel"><button id="playerBack" type="button">← Leaderboards</button></div><div id="playerBody"></div></section>
-<section id="history" class="page"><div class="panel"><h3>Recent Pulls</h3><p class="note">Your latest 50 cards. Older records remain stored for account history.</p><div id="pullHistory"></div></div></section>
-<section id="book" class="page"><div class="panel"><div id="bookPct"></div><div class="bar2"><i id="bookBar"></i></div><p class="note">Completion counts verified, pullable petal-rarity pairs only. Unverified catalog entries are hidden until reviewed. Dots: N = Normal, H = Holographic, G = Golden.</p></div><div id="bookList"></div></section>
-<section id="profile" class="page">
-<div class="panel"><h3>Account</h3><p class="note">Sign in to back up your inventory and progress to the cloud. You can still play locally without an account.</p>
-<div id="authSignedOut"><label>Email <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label><div class="bar"><button id="signUpBtn">Create account</button><button id="signInBtn">Log in</button></div></div>
-<div id="authSignedIn" hidden><p>Signed in as <b id="accountEmail"></b></p><button id="signOutBtn">Log out</button></div><p id="accountUsernameRow" hidden>Username: <b id="accountUsername"></b> <button id="viewMyProfile" type="button">View public profile</button></p><p id="authStatus" class="note" aria-live="polite">Not connected. Local saving is active.</p></div>
-<div class="panel"><div id="stats" class="stats"></div><p class="note">Progress is stored in your account. Contact the project owner if an account reset is needed.</p></div></section>
+
+<section id="book" class="page" aria-labelledby="bookTitle">
+ <div class="page-head"><div><h1 id="bookTitle">Collection Book</h1><p class="sub">Track every petal and rarity you have discovered.</p></div></div>
+ <div class="subtabs" data-group="collection"></div>
+ <div class="panel"><div id="bookPct"></div><div class="bar2"><i id="bookBar"></i></div><p class="note">Completion counts verified, pullable petal-rarity pairs only. Unverified catalog entries are hidden until reviewed. Dots: N = Normal, H = Holographic, G = Golden.</p><label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="bookSearch" type="search" placeholder="Search petals…" autocomplete="off" aria-label="Search the book"></label></div>
+ <div id="bookList" class="book-list"></div>
+</section>
+
+<section id="trade" class="page" aria-labelledby="trTitle">
+ <div class="page-head"><div><h1 id="trTitle">Trading</h1><p class="sub">Send fixed proposals to other players.</p></div></div>
+ <div class="subtabs" data-group="collection"></div>
+ <div class="panel"><h3>Find a trading partner</h3><p class="note">Send fixed trade proposals: choose what you want, then what you will give. Your offered cards are reserved until the recipient accepts, declines, or you cancel. You may have one outgoing proposal per recipient. Unique cards can never be traded. Proposals expire after 48 hours.</p>
+ <div class="bar"><input id="trSearch" type="search" maxlength="16" placeholder="Find a player by username…" autocomplete="off"><button id="trSearchBtn" type="button">Search</button></div><div id="trSearchResults" class="row"></div><p id="trStatus" class="note" aria-live="polite"></p></div>
+ <div class="panel"><h3>Active trades</h3><div id="trActive" aria-live="polite"></div></div>
+ <div id="trDetail" class="panel" hidden></div>
+ <div class="panel"><h3>Notifications</h3><div class="bar"><button id="trMarkRead" type="button">Mark all read</button></div><div id="trNotes"></div></div>
+ <div class="panel"><h3>Trade history</h3><p class="note">Completed, declined, cancelled and expired trades.</p><div id="trHistory"></div><div class="bar"><button id="trHistMore" type="button" hidden>Load more</button></div></div>
+</section>
+
+<section id="history" class="page" aria-labelledby="histTitle">
+ <div class="page-head"><div><h1 id="histTitle">Pull History</h1><p class="sub">Your latest 50 cards. Older records remain stored for account history.</p></div></div>
+ <div class="subtabs" data-group="collection"></div>
+ <div class="panel"><div id="pullHistory"></div></div>
+</section>
+
+<section id="craft" class="page" aria-labelledby="craftTitle">
+ <div class="page-head"><div><h1 id="craftTitle">Crafting</h1><p class="sub">Combine five matching petals to try for the next rarity. Every craft is decided on the server.</p></div></div>
+ <div class="craft-layout">
+  <div class="craft-main">
+   <div class="panel altar">
+    <div class="panel-head"><h3>Altar <span class="count">(<span id="craftCount">0</span>/5)</span></h3><button id="craftClear" type="button" class="ghost">Clear</button></div>
+    <div id="craftSlots" class="slots"></div>
+    <div id="craftTarget"></div><div id="craftInfo" class="craft-info"></div><div id="craftWarn"></div>
+    <div class="bar"><button id="craftBtn" class="big" type="button" disabled>Craft</button></div>
+    <p id="craftStatus" class="note" aria-live="polite"></p>
+   </div>
+   <div id="craftResult" class="panel result-panel" hidden></div>
+   <div class="panel"><h3>Crafting history</h3><p class="note">Your latest 50 crafts. Older records remain stored.</p><div id="craftHistory"></div></div>
+  </div>
+  <div class="craft-side">
+   <div class="panel"><h3>Your cards</h3><p class="note">Click a card to add it to the altar.</p><div class="toolbar tight"><select id="cfP" aria-label="Petal"></select><select id="cfR" aria-label="Rarity"></select><select id="cfF" aria-label="Finish"></select></div><div id="craftGrid" class="grid grid-sm"></div></div>
+   <div class="panel"><h3>Recipe</h3><p class="note">Combine <b>five cards of the same petal and rarity</b>. Holographic or Golden cards can be mixed with Normal cards, but never with each other. Eternal and Unique cards cannot be crafted further.</p><div id="craftOdds" class="ladder"></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="leaderboard" class="page" aria-labelledby="lbTitle">
+ <div class="page-head"><div><h1 id="lbTitle">Leaderboard</h1><p class="sub">See how your collection stacks up.</p></div></div>
+ <div class="panel"><div class="seg" id="lbTabs" role="tablist"></div><p id="lbDesc" class="note"></p>
+ <div class="bar"><input id="lbSearch" type="search" maxlength="16" placeholder="Find a player…" autocomplete="off" aria-label="Find a player"><button id="lbSearchBtn" type="button">Search</button></div><div id="lbSearchResults" class="row"></div></div>
+ <div id="lbMine" class="panel lb-mine-panel" hidden></div>
+ <div id="lbPodium" class="podium" hidden></div>
+ <div class="panel"><div id="lbList" aria-live="polite"></div><div class="bar lb-pager"><button id="lbPrev" type="button">← Previous</button><span id="lbPage" class="note"></span><button id="lbNext" type="button">Next →</button></div></div>
+ <details class="panel"><summary>How scoring works</summary><p class="note">Score = rarity points × finish multiplier, counted for the cards you own right now. Ties are broken by how many Eternal, Unique, Super, Ultra, … Common cards you hold (all finishes), then by account id.</p><div id="scoreTable" class="stats"></div></details>
+</section>
+
+<section id="player" class="page" aria-label="Player profile"><div class="panel"><button id="playerBack" type="button" class="ghost">← Leaderboard</button></div><div id="playerBody"></div></section>
+
+<section id="profile" class="page" aria-labelledby="profTitle">
+ <div class="page-head"><div><h1 id="profTitle">Profile</h1><p class="sub">Your account and collection statistics.</p></div></div>
+ <div class="panel profile-card">
+  <div class="profile-top"><span id="profAvatar" class="avatar lg" aria-hidden="true">?</span><div><h2 id="profName">Not signed in</h2><p id="profEmail" class="note"></p></div></div>
+  <p class="note">Sign in to back up your inventory and progress to the cloud. You can still play locally without an account.</p>
+  <div id="authSignedOut"><div class="form-row"><label>Email <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label></div><div class="bar"><button id="signInBtn" class="primary" type="button">Log in</button><button id="signUpBtn" type="button">Create account</button></div></div>
+  <div id="authSignedIn" hidden><div class="bar"><button id="viewMyProfile" type="button" class="ghost" hidden>View public profile</button><button id="signOutBtn" type="button">Log out</button></div></div>
+  <p id="accountUsernameRow" hidden>Username: <b id="accountUsername"></b></p>
+  <p id="authStatus" class="note" aria-live="polite">Not connected. Local saving is active.</p>
+ </div>
+ <div class="panel"><h3>Statistics</h3><div id="stats" class="stats"></div></div>
+ <div class="panel"><h3>Cards by rarity</h3><div id="profRarities" class="rar-grid"></div><p class="note">Progress is stored in your account. Contact the project owner if an account reset is needed.</p></div>
+</section>
+
+<section id="shop" class="page" aria-labelledby="shopTitle">
+ <div class="page-head"><div><h1 id="shopTitle">Shop</h1><p class="sub">Pack supply and, later, items for sale.</p></div></div>
+ <div class="panel supply"><div class="panel-head"><h3>Free pack supply</h3></div><div class="supply-body"><div class="supply-num"><b id="shopPacks">–</b><span>packs ready</span></div><div class="supply-meta"><div id="shopTimer" class="pack-timer"></div><ul class="plain" id="shopRules"></ul></div></div><button type="button" class="primary" data-p="gacha">Go to Gacha</button></div>
+ <div class="panel"><div id="shopEmpty"></div></div>
+</section>
+
+<section id="settings" class="page" aria-labelledby="setTitle">
+ <div class="page-head"><div><h1 id="setTitle">Settings</h1><p class="sub">Sound and motion preferences, saved in this browser.</p></div></div>
+ <div class="panel"><h3>Sound effects</h3><p class="note">Short synthesized sounds for pack openings, reveals and crafting. There is no background music.</p>
+  <div class="set-row"><div><b>Mute all sound</b><span class="note">Turns every sound effect off.</span></div><label class="switch"><input id="setMute" type="checkbox"><span class="track"></span><span class="sr">Mute all sound</span></label></div>
+  <div class="set-row"><div><b>Volume</b><span class="note" id="setVolLabel"></span></div><div class="vol"><input id="setVolume" type="range" min="0" max="100" step="1" aria-label="Sound effects volume"><button id="setTest" type="button" class="ghost">Test</button></div></div></div>
+ <div class="panel"><h3>Motion and animation</h3>
+  <div class="set-row"><div><b>Reduced motion</b><span class="note">Removes movement and shortens effects. “System” follows your device setting.</span></div><select id="setMotion" aria-label="Reduced motion"><option value="system">Follow system</option><option value="reduced">Always reduce</option><option value="full">Never reduce</option></select></div>
+  <div class="set-row"><div><b>Pack-opening animation</b><span class="note">Quick skips the pack-tearing animation. Results are never affected.</span></div><select id="setPackAnim" aria-label="Pack-opening animation"><option value="full">Full</option><option value="quick">Quick</option></select></div>
+  <div class="set-row"><div><b>Rarity effects</b><span class="note">Glow and flare on higher-rarity reveals.</span></div><label class="switch"><input id="setFx" type="checkbox"><span class="track"></span><span class="sr">Rarity effects</span></label></div>
+  <div class="bar"><button id="setReset" type="button" class="ghost">Restore defaults</button></div></div>
+</section>
+
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="data/petals.js"></script><script src="js/config.js"></script><script src="js/scoring.js"></script><script src="js/gacha.js"></script><script src="js/crafting.js"></script><script src="js/storage.js"></script><script src="js/cloud.js"></script><script src="js/ui.js"></script><script src="js/craft-ui.js"></script><script src="js/social-ui.js"></script><script src="js/trading.js"></script><script src="js/trade-ui.js"></script></body></html>
+
+<nav class="bottomnav" id="bottomNav" aria-label="Primary navigation">
+ <button type="button" data-p="gacha" data-g="gacha"><svg class="ic" aria-hidden="true"><use href="#i-gacha"/></svg><span>Gacha</span></button>
+ <button type="button" data-p="inventory" data-g="collection"><svg class="ic" aria-hidden="true"><use href="#i-collection"/></svg><span>Collection</span></button>
+ <button type="button" data-p="craft" data-g="craft"><svg class="ic" aria-hidden="true"><use href="#i-craft"/></svg><span>Crafting</span></button>
+ <button type="button" data-p="leaderboard" data-g="leaderboard"><svg class="ic" aria-hidden="true"><use href="#i-leaderboard"/></svg><span>Ranks</span></button>
+ <button type="button" id="moreBtn" data-g="more" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg><span>More</span></button>
+</nav>
+<div id="moreMenu" class="more-menu" hidden role="menu"><button type="button" role="menuitem" data-p="profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg>Profile</button><button type="button" role="menuitem" data-p="shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>Shop</button><button type="button" role="menuitem" data-p="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button></div>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="data/petals.js"></script><script src="js/config.js"></script><script src="js/scoring.js"></script><script src="js/gacha.js"></script><script src="js/crafting.js"></script><script src="js/storage.js"></script><script src="js/settings.js"></script><script src="js/audio.js"></script><script src="js/kit.js"></script><script src="js/cloud.js"></script><script src="js/ui.js"></script><script src="js/craft-ui.js"></script><script src="js/social-ui.js"></script><script src="js/trading.js"></script><script src="js/trade-ui.js"></script>
+</body></html>
