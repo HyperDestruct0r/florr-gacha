@@ -9,10 +9,7 @@
  pullHistoryLimit:50,
  storageKey:"florr-gacha-v2",
  legacyStorageKey:"florr-gacha-v1",
-supabase:{
-  url:"https://ctsncdbqfgxvuubufjlx.supabase.co",
-  publishableKey:"sb_publishable_UnPxB0LXjxJNEvLDI3xYjQ_vypzlsCp"
-},
+ supabase:{url:"https://ctsncdbqfgxvuubufjlx.supabase.co",publishableKey:"sb_publishable_UnPxB0LXjxJNEvLDI3xYjQ_vypzlsCp"},
  crafting:{inputCount:5,
   transitions:{Common:{to:"Unusual",chanceBp:6400},Unusual:{to:"Rare",chanceBp:3200},Rare:{to:"Epic",chanceBp:1600},Epic:{to:"Legendary",chanceBp:800},Legendary:{to:"Mythic",chanceBp:400},Mythic:{to:"Ultra",chanceBp:200},Ultra:{to:"Super",chanceBp:100},Super:{to:"Eternal",chanceBp:10}},
   unique:{from:"Super",to:"Unique",chanceBp:10000},

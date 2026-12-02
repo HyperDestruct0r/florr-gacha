@@ -16,11 +16,11 @@ function cloudOn(){return window.Cloud&&Cloud.isConfigured()}
 function gateValidate(){var n=$("gateName").value,p=S.usernameProblem(n);$("gateBtn").disabled=!!p;$("gateHint").textContent=p&&n?p:"Letters, numbers and underscores only. Case does not matter for uniqueness.";$("gateError").textContent=""}
 async function gateSubmit(){
  var n=$("gateName").value.trim();if(S.usernameProblem(n))return;
- if(!window.confirm('Your username will be "'+n+'" permanently. It cannot be changed afterwards. Continue?'))return;
+ if(!await Kit.confirm('Your username will be "'+n+'" permanently. It cannot be changed afterwards. Continue?',{title:"Confirm username",confirmLabel:"Use this username"}))return;
  $("gateBtn").disabled=true;$("gateError").textContent="Saving…";
  try{var name=await Cloud.claimUsername(n);setName(name);$("gateError").textContent=""}
  catch(e){$("gateError").textContent=e.message||"Could not save your username.";$("gateBtn").disabled=false}}
-function setName(n){myName=n;$("usernameGate").hidden=!!n||!isSigned;$("accountUsernameRow").hidden=!n;$("accountUsername").textContent=n||""}
+function setName(n){myName=n;if(window.UIKit&&UIKit.setIdentity)UIKit.setIdentity(n||null);$("usernameGate").hidden=!!n||!isSigned;$("accountUsernameRow").hidden=!n;$("accountUsername").textContent=n||""}
 var isSigned=false;
 async function checkSession(session){
  isSigned=!!(session&&session.user);
@@ -31,22 +31,26 @@ async function checkSession(session){
 // ---------------- leaderboards ----------------
 function tabs(){var t=$("lbTabs");t.innerHTML="";C.leaderboard.categories.forEach(function(k){var b=el("button",k===cat?"on":"",LB[k].label);b.type="button";b.setAttribute("role","tab");b.onclick=function(){cat=k;offset=0;tabs();loadLb()};t.appendChild(b)});$("lbDesc").textContent=LB[cat].desc}
 function openPlayer(name){location.hash="#player/"+encodeURIComponent(name)}
+function subStats(r){var w=el("div","lb-sub");[["Score",r.score],["Cards",r.total_cards],["Unique",r.unique_cards],["Pairs",r.distinct_combos]].forEach(function(x){var sp=el("span","");sp.appendChild(el("i","",x[0]));sp.appendChild(document.createTextNode(" "+fmt(x[1])));w.appendChild(sp)});return w}
+function podiumTile(r,place){var d=el("div","pod p"+place);d.tabIndex=0;d.setAttribute("role","link");d.appendChild(el("div","pod-medal","#"+place));d.appendChild(el("div","pod-name",r.username));var m=LB[cat].main(r);d.appendChild(el("div","pod-main",m[0]));d.appendChild(el("div","pod-unit",m[1]));d.appendChild(subStats(r));d.onclick=function(){openPlayer(r.username)};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(r.username)}};return d}
 function row(r){
  var d=el("div","lb-row"+(myName&&r.username.toLowerCase()===myName.toLowerCase()?" me":""));d.tabIndex=0;d.setAttribute("role","link");
  var m=LB[cat].main(r);d.appendChild(el("div","lb-rank","#"+fmt(r.rank)));d.appendChild(el("div","lb-name",r.username));d.appendChild(el("div","lb-main",m[0]+" "+m[1]));
- d.appendChild(el("div","lb-sub","Score "+fmt(r.score)+" · Cards "+fmt(r.total_cards)+" · Unique "+fmt(r.unique_cards)+" · Pairs "+fmt(r.distinct_combos)));
+ d.appendChild(subStats(r));
  d.onclick=function(){openPlayer(r.username)};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(r.username)}};return d}
 async function loadLb(){
- var my=++seq,box=$("lbList");box.innerHTML="";box.appendChild(el("p","note","Loading…"));$("lbPrev").disabled=$("lbNext").disabled=true;
- if(!cloudOn()){box.innerHTML="";box.appendChild(el("p","note lb-err","Supabase is not configured."));return}
+ var my=++seq,box=$("lbList");box.innerHTML="";box.appendChild(Kit.spinner("Loading leaderboard…"));$("lbPrev").disabled=$("lbNext").disabled=true;
+ if(!cloudOn()){box.innerHTML="";box.appendChild(Kit.errorBox("Supabase is not configured."));return}
  try{
   var rows=await Cloud.loadLeaderboard(cat,pageSize,offset);if(my!==seq)return;
   box.innerHTML="";total=rows.length?Number(rows[0].total_players):0;
   if(!rows.length){box.appendChild(el("p","note",offset?"No more players.":"No players on the leaderboard yet."))}
-  rows.forEach(function(r){box.appendChild(row(r))});
+  var pod=$("lbPodium"),rest=rows;pod.innerHTML="";pod.hidden=true;
+  if(offset===0&&rows.length>=3){pod.hidden=false;[0,1,2].forEach(function(i){pod.appendChild(podiumTile(rows[i],i+1))});rest=rows.slice(3)}
+  rest.forEach(function(r){box.appendChild(row(r))});
   var pages=Math.max(1,Math.ceil(total/pageSize));$("lbPage").textContent="Page "+(Math.floor(offset/pageSize)+1)+" of "+pages+" · "+fmt(total)+" players";
   $("lbPrev").disabled=offset<=0;$("lbNext").disabled=offset+pageSize>=total;
- }catch(e){if(my!==seq)return;box.innerHTML="";var p=el("p","note lb-err","Could not load the leaderboard: "+e.message),b=el("button","","Retry");b.type="button";b.onclick=loadLb;box.appendChild(p);box.appendChild(b);$("lbPage").textContent=""}
+ }catch(e){if(my!==seq)return;box.innerHTML="";$("lbPodium").hidden=true;box.appendChild(Kit.errorBox("Could not load the leaderboard: "+e.message,loadLb));$("lbPage").textContent=""}
  loadMine(my)}
 async function loadMine(my){
  var m=$("lbMine");m.hidden=true;if(!isSigned||!myName)return;

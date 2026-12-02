@@ -228,7 +228,7 @@ function summaryText(items){return groupedSummary(items).map(function(g){return 
 async function sendOffer(){
  var req=view.requestDraft.slice(),give=view.draft.slice(),who=view.username;
  if(!req.length||!give.length){say("Select at least one card on both sides.",true);return}
- if(!window.confirm("Send this locked proposal to "+who+"?\n\nYou give: "+summaryText(itemsFromOwn(give))+"\n\nYou request: "+summaryText(itemsFromGroups(view.theirGroups,req))+"\n\nYour offered cards will be reserved until the trade is accepted, declined, or cancelled."))return;
+ if(!await Kit.confirm("Send this locked proposal to "+who+"?\n\nYou give: "+summaryText(itemsFromOwn(give))+"\n\nYou request: "+summaryText(itemsFromGroups(view.theirGroups,req))+"\n\nYour offered cards will be reserved until the trade is accepted, declined, or cancelled."))return;
  var r=await run("Sending locked proposal…",function(){return Cloud.tradeCreate(who,give,req)});
  if(!r)return;say("Locked proposal sent to "+who+".");await refreshList(true);await openTrade(r.trade_id)
 }
@@ -239,7 +239,7 @@ async function run(label,fn){
 }
 async function reloadTrade(){if(!view||view.mode!=="trade")return;try{view.trade=await Cloud.tradeGet(view.id);renderDetail()}catch(e){say(e.message,true);view=null;renderDetail()}}
 async function acceptNow(t){
- if(!window.confirm("Accept this proposal? Both sides will transfer immediately and the trade cannot be undone."))return;
+ if(!await Kit.confirm("Accept this proposal? Both sides will transfer immediately and the trade cannot be undone."))return;
  var r=await run("Accepting and transferring…",function(){return Cloud.tradeAccept(t.id,t.version,t.items_hash)});
  if(!r)return;
  if(r.status==="completed"){say("Trade completed! Both collections have been updated.");try{await K().refreshCloud()}catch(_){}}
@@ -247,12 +247,12 @@ async function acceptNow(t){
  await refreshList(true);await reloadTrade();loadNotes();loadHistory(true)
 }
 async function decline(){
- if(!window.confirm("Decline this proposal? The sender's reserved cards will be released."))return;
+ if(!await Kit.confirm("Decline this proposal? The sender's reserved cards will be released."))return;
  var r=await run("Declining…",function(){return Cloud.tradeDecline(view.trade.id)});if(!r)return;
  say("Trade declined. The sender's cards are available again.");await refreshList(true);await reloadTrade();loadHistory(true)
 }
 async function cancel(){
- if(!window.confirm("Cancel this proposal? Your reserved cards will be released."))return;
+ if(!await Kit.confirm("Cancel this proposal? Your reserved cards will be released."))return;
  var r=await run("Cancelling…",function(){return Cloud.tradeCancel(view.trade.id)});if(!r)return;
  say("Trade cancelled. Your reserved cards are available again.");await refreshList(true);await reloadTrade();loadHistory(true)
 }

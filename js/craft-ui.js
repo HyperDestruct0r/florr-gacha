@@ -31,7 +31,7 @@ function renderGrid(){
  var list=Object.keys(groups).map(function(k){return groups[k]}).filter(function(g){return(!fp||g.rep.petalId===fp)&&(!fr||g.rep.rarity===fr)&&(!ff||g.rep.finish===ff)});
  list.sort(function(a,b){return ri(b.rep.rarity)-ri(a.rep.rarity)||name(a.rep.petalId).localeCompare(name(b.rep.petalId))||a.rep.finish.localeCompare(b.rep.finish)});
  var g=$("craftGrid");g.innerHTML="";
- if(!list.length){g.appendChild(el("p","note",signedIn()?"No craftable cards match these filters.":"Sign in (Profile tab) to see your cards."));return}
+ if(!list.length){g.appendChild(Kit.empty("cards",signedIn()?"No craftable cards match":"Sign in to craft",signedIn()?"Change the filters, or open more packs.":"Open the Profile page to sign in."));return}
  list.forEach(function(grp){var d=K().card({petalId:grp.rep.petalId,rarity:grp.rep.rarity,finish:grp.rep.finish},false,grp.ids.length);d.classList.add("pick");d.onclick=function(){add(grp)};g.appendChild(d)});
 }
 function add(grp){
@@ -49,7 +49,7 @@ function renderSlots(){
  for(var i=0;i<C.crafting.inputCount;i++){
   var c=sel[i];
   if(c){var d=K().card({petalId:c.petalId,rarity:c.rarity,finish:c.finish},false);d.classList.add("pick");d.title="Click to remove";(function(ix){d.onclick=function(){remove(ix)}})(i);s.appendChild(d)}
-  else s.appendChild(el("div","slot-empty","Empty"));
+  else s.appendChild(el("div","slot-empty",String(i+1)));
  }
  $("craftCount").textContent=sel.length;
 }
@@ -93,7 +93,9 @@ function face(f,cls){var d=K().card({petalId:f.petalId,rarity:f.rarity,finish:f.
 function section(title,list,cls){var w=el("div","res-sec");w.appendChild(el("h4","",title));var g=el("div","grid5");list.forEach(function(f){g.appendChild(face(f,cls))});w.appendChild(g);return w}
 function showResult(res){
  lastResult=res;var p=$("craftResult");p.hidden=false;p.innerHTML="";
- var head=el("h3","result-head "+(res.success?"ok":"bad"),res.success?(res.kind==="unique"?"🏆 Unique forged!":"✅ Craft succeeded!"):"💥 Craft failed");p.appendChild(head);
+ p.className="panel result-panel "+(res.success?"win":"lose");
+ var head=el("h3","result-head "+(res.success?"ok":"bad"),res.success?(res.kind==="unique"?"Unique forged!":"Craft succeeded!"):"Craft failed");p.appendChild(head);
+ Sfx.play(res.success?"craftOk":"craftFail");Kit.toast(res.success?"Craft succeeded.":"Craft failed — some cards were lost.",res.success?"success":"error");
  p.appendChild(el("p","note",name(res.petalId)+": "+res.inputRarity+" → "+res.targetRarity+" ("+pct(res.chanceBp)+" chance)"+(res.replayed?" · This request had already completed; showing the saved result.":"")));
  if(res.resultCard)p.appendChild(section(res.kind==="unique"?"Your Unique":"New card",[res.resultCard],"glow"));
  if(res.success&&res.inheritance){var i=res.inheritance;
@@ -114,7 +116,7 @@ async function doCraft(){
  var nm=name(ev.petalId),msg=ev.kind==="unique"
   ?"Forge the "+nm+" Unique?\n\nIf another player owns it, it will be transferred to you and they receive four of their original Super cards back (one is destroyed). Your five Super cards will be held to back the Unique."
   :"Craft 5 "+ev.rarity+" "+nm+" into 1 "+ev.targetRarity+"?\n\nSuccess chance: "+pct(ev.chanceBp)+".\nIf it fails, 1 to 4 of your cards are permanently destroyed.";
- if(!window.confirm(msg))return;
+ if(!await Kit.confirm(msg,{title:ev.kind==="unique"?"Forge Unique":"Confirm craft",confirmLabel:ev.kind==="unique"?"Forge":"Craft",danger:ev.kind!=="unique"}))return;
  var ids=sel.map(function(c){return c.id}),key=ids.slice().sort().join(",")+"|"+(ev.needsTarget?target:"");
  if(!attempt||attempt.key!==key)attempt={key:key,id:uuid()};
  busy=true;status("Crafting…");render();
@@ -124,7 +126,7 @@ async function doCraft(){
   try{await K().refreshCloud()}catch(_){}
   showResult(res);loadHistory();loadUniques();
  }catch(e){
-  var m=await errorMessage(e);
+  var m=await errorMessage(e);Sfx.play("error");
   if(m.definitive)attempt=null;
   status(m.definitive?m.msg:"Connection problem. Your craft may or may not have completed. Press Craft again to safely retry (duplicate protection is on), or check your history.");
   try{await K().refreshCloud()}catch(_){}
@@ -146,7 +148,10 @@ async function loadHistory(){
 async function loadUniques(){if(!window.Cloud||!Cloud.isConfigured()||!signedIn()){uniquesOwned=[];return}try{uniquesOwned=await Cloud.loadOwnedUniques()}catch(_){}render()}
 // Called by ui.js after cloud inventory loads / sign-out.
 function onState(){var have={};cards().forEach(function(c){have[c.id]=1});sel=sel.filter(function(c){return have[c.id]});if(!sel.length||sel[0].rarity!==C.crafting.unique.from)target=null;render()}
-function onShow(){render();loadHistory();loadUniques()}
+function ladder(){var box=$("craftOdds");if(!box||box.childNodes.length)return;var T=C.crafting.transitions;
+ Object.keys(T).forEach(function(r){var row=el("div","step");row.style.setProperty("--c",C.colors[r]||"#999");row.appendChild(el("span","from",r));row.appendChild(el("span","arrow","→"));var to=el("span","to",T[r].to);to.style.setProperty("--c",C.colors[T[r].to]||"#999");row.appendChild(to);row.appendChild(el("b","",pct(T[r].chanceBp)));box.appendChild(row)});
+ var u=el("div","step");u.appendChild(el("span","from","Super"));u.appendChild(el("span","arrow","→"));u.appendChild(el("span","to","Unique"));u.appendChild(el("b","",pct(C.crafting.unique.chanceBp)));box.appendChild(u)}
+function onShow(){ladder();render();loadHistory();loadUniques()}
 ["cfP","cfR","cfF"].forEach(function(i){$(i).onchange=renderGrid});
 $("craftBtn").onclick=doCraft;
 $("craftClear").onclick=function(){if(busy)return;sel=[];target=null;status("");render()};
