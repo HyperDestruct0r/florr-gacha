@@ -1,4 +1,4 @@
-// Pass 1.8 Shop & Stars UI: header balance, Pack Shop, Rotating Petal Market, free market lock, transaction history, card selling.
+// Pass 1.8 Shop & Stars UI: header balance, Pack Shop, Rotating Petal Market, free market lock, and card selling.
 // Presentation only: every balance, price, discount, roll and ownership fact comes from the server (Cloud.* RPCs).
 (function(){
 var K=Kit,el=K.el,fmt=K.fmt,C=CONFIG,E=C.economy,$=function(i){return document.getElementById(i)};
@@ -188,35 +188,6 @@ function tickClock(){
  c.innerHTML="";c.appendChild(document.createTextNode("Rotates in "));c.appendChild(el("b","",Economy.clock(ms)));
  if(ms<=0&&S.rotationReloadFor!==S.data.global.next_rotation_at){S.rotationReloadFor=S.data.global.next_rotation_at;setTimeout(function(){load({quiet:true})},1200)}}
 
-// ---------------- transaction history ----------------
-function txDetail(t){
- var r=t.reference||{},b=UIKit.byId;
- if(t.type==="card_sale"){var items=r.items||[];if(!items.length)return plural(r.count||0,"card");var first=items[0],nm=(b[first.petal_id]&&b[first.petal_id].name)||first.petal_id;
-  return items.length===1?first.qty+" × "+nm+" ("+first.rarity+(first.finish!=="Normal"?", "+first.finish:"")+")":plural(r.count,"card")+" sold ("+plural(items.length,"kind")+")"}
- if(t.type==="pack_purchase")return(r.quantity||1)+" × "+(r.pack_name||r.pack_type);
- if(t.type==="petal_purchase")return(r.quantity||1)+" × "+(r.name||r.petal_id)+" ("+r.rarity+")"+(r.discount_pct>0?" · −"+r.discount_pct+"%":"");
- return""}
-function renderTx(box){
- if(!box)return;box.innerHTML="";
- if(!S.data){box.appendChild(skeletons(3,"tx-skel"));return}
- var list=S.data.transactions||[];
- if(!list.length){box.appendChild(K.empty("history","No transactions yet","Sell a card or buy a pack and it will show up here."));return}
- list.forEach(function(t){
-  var inn=t.amount>0,row=el("div","tx "+(inn?"in":"out"));
-  var ic=el("span","tx-dir",inn?"▲":"▼");ic.setAttribute("aria-label",inn?"Stars received":"Stars spent");row.appendChild(ic);
-  var mid=el("div","tx-mid");mid.appendChild(el("b","",t.label));mid.appendChild(el("span","note",txDetail(t)));row.appendChild(mid);
-  var amt=el("div","tx-amt");amt.innerHTML='<b>'+(inn?"+":"−")+fmt(Math.abs(t.amount))+' ★</b><span class="note">Balance '+fmt(t.balance_after)+' ★</span>';row.appendChild(amt);
-  row.appendChild(el("time","note tx-when",new Date(t.created_at).toLocaleString()));
-  box.appendChild(row)})}
-
-
-function showHistory(){
- if(!S.data){K.toast("Transaction history is still loading.","info");load({quiet:true}).then(function(){if(S.data)showHistory()});return}
- var content=el("div","history-modal-content"),note=el("p","note","Your latest 15 transactions. Incoming Stars are shown in green; spending is shown in red.");
- var list=el("div","tx-list");content.appendChild(note);content.appendChild(list);renderTx(list);
- K.modal({title:"Transaction History",cls:"modal-history",content:content});
-}
-
 // ---------------- card selling (opened from the Collection's sell mode) ----------------
 function sellIds(entry){
  var st=UIKit.getState(),isRes=(window.TradeUI&&TradeUI.isReserved)?TradeUI.isReserved:function(){return false};
@@ -257,7 +228,6 @@ function onShow(){render();if(!UIKit.isSigned()){stopTick();return}startTick();i
 function onState(){load({quiet:true})}
 function onSignOut(){S.data=null;S.error=null;S.balance=null;shown=null;S.qty={pack:{},petal:{}};stopTick();var chip=$("hdrStars");if(chip)chip.hidden=true;var c=$("hdrStarCount");if(c)c.textContent="0";render()}
 document.addEventListener("click",function(e){
- var h=e.target.closest&&e.target.closest("[data-shop-history]");if(h){showHistory();return}
  var j=e.target.closest&&e.target.closest("[data-jump]");if(j){var t=$(j.dataset.jump);if(t)t.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"})}
  if(e.target.closest&&e.target.closest("#shopSellGo")){UIKit.show("inventory");UIKit.setSellMode(true)}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&UIKit.isSigned()&&S.data&&UIKit.current()==="shop")load({quiet:true})});
