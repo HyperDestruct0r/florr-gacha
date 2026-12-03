@@ -192,3 +192,58 @@ html[data-motion=reduced] *,html[data-motion=reduced] *::before,html[data-motion
 html[data-motion=reduced] .stage-art img{animation:none!important}
 html[data-fx=off] .card.hit .f,html[data-fx=off] .card.hit .f::after,html[data-fx=off] .card.aura .b{animation:none!important;box-shadow:none}
 @media(prefers-reduced-motion:reduce){html:not([data-motion=full]) *,html:not([data-motion=full]) *::before,html:not([data-motion=full]) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ================= Pass 1.8: Shop & Stars (same tokens, panels, modals and motion rules as Pass 1.7) ================= */
+.star-ic{display:inline-block;vertical-align:middle;flex:none}.star-ic.inline{margin:-2px 3px 0 0}.star-ic.big{filter:drop-shadow(0 2px 8px rgba(230,184,92,.35))}
+.panel-head h3 img{vertical-align:-6px;margin-right:8px}
+.star-chip{cursor:pointer;position:relative;color:var(--t);padding:6px 12px 6px 8px;background:var(--bg2);border-color:rgba(230,184,92,.4);font-weight:700}.star-chip b{color:var(--gold);font-variant-numeric:tabular-nums}
+.star-chip:hover:not(:disabled){border-color:var(--gold)}
+.star-chip.up{border-color:var(--ok);box-shadow:0 0 0 3px rgba(91,214,138,.18)}.star-chip.down{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,123,123,.16)}
+.star-chip{transition:border-color .3s,box-shadow .3s}
+.delta{position:absolute;right:6px;top:100%;font-size:12px;font-weight:800;pointer-events:none;animation:floatUp 1.05s ease-out forwards}.delta.up{color:var(--ok)}.delta.down{color:var(--bad)}
+@keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(14px)}}
+@media(max-width:699px){.star-chip{padding:5px 9px 5px 6px}#hdrPacks{padding:5px 9px}}
+/* pack picker on the Gacha page */
+.pack-types{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.pack-types[hidden]{display:none}
+.pt{padding:5px 11px;font-size:13px;border-radius:999px;background:var(--bg2);gap:6px;--pc:var(--cy)}.pt b{font-variant-numeric:tabular-nums}.pt.on{border-color:var(--pc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 30%,transparent);background:color-mix(in srgb,var(--pc) 14%,var(--bg2))}
+.pt-standard{--pc:#42B9E8}.pt-rare{--pc:#4d52e3}.pt-legendary{--pc:#de1f1f}.pt-ultra{--pc:#ff2b75}.pt-free{--pc:#7eef6d}
+#packArt.pt-standard,.pack-offer.pt-standard .pack-img,.confirm-head.pt-standard .pack-img{filter:drop-shadow(0 4px 12px rgba(66,185,232,.35))}
+#packArt.pt-rare,.pack-offer.pt-rare .pack-img,.confirm-head.pt-rare .pack-img{filter:hue-rotate(40deg) drop-shadow(0 4px 12px rgba(77,82,227,.45))}
+#packArt.pt-legendary,.pack-offer.pt-legendary .pack-img,.confirm-head.pt-legendary .pack-img{filter:hue-rotate(150deg) saturate(1.2) drop-shadow(0 4px 12px rgba(222,31,31,.4))}
+#packArt.pt-ultra,.pack-offer.pt-ultra .pack-img,.confirm-head.pt-ultra .pack-img{filter:hue-rotate(110deg) saturate(1.3) drop-shadow(0 4px 12px rgba(255,43,117,.45))}
+/* balance + section jump */
+.balance-panel{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-color:rgba(230,184,92,.3)}.bal-main{display:grid;gap:2px;flex:1 1 160px}.bal-num{font:700 40px/1.05 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}.bal-actions{display:flex;gap:8px;flex-wrap:wrap}.bal-actions img,.shop-jump img{margin-right:6px}
+.shop-jump{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}.shop-jump button{background:var(--bg2);padding:6px 12px;font-size:13px}
+#shop section.panel{scroll-margin-top:calc(var(--top) + 12px)}
+/* pack shop */
+.pack-shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.pack-offer{display:grid;gap:10px;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-m);border-top:3px solid var(--pc,var(--cy))}
+.pack-offer .po-art{display:flex;justify-content:center}.pack-offer .pack-img{width:auto;height:84px}
+.po-info{display:grid;gap:4px;justify-items:start}.po-info h4{margin:0;font-size:16px}.po-info .ghost.small{padding:3px 10px;font-size:12px}
+.price{display:flex;align-items:center;gap:2px;font-size:17px}.price b{color:var(--gold);font-variant-numeric:tabular-nums}.price .was{color:var(--m);font-size:13px;margin-right:6px}
+.po-buy,.of-buy{display:grid;gap:6px}.po-total{font-size:13px;color:var(--m)}.po-total b{color:var(--t);font-variant-numeric:tabular-nums}.po-msg{min-height:1.2em}.po-msg.bad,.confirm-warn.bad{color:var(--bad)}
+.stepper{display:inline-flex;align-items:stretch;border:1px solid var(--line2);border-radius:var(--r-s);overflow:hidden;width:max-content}.stepper button{border:0;border-radius:0;padding:6px 12px;background:var(--p2);font-size:16px}.stepper input{width:64px;text-align:center;border:0;border-radius:0;border-inline:1px solid var(--line2);padding:6px 4px;-moz-appearance:textfield}.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+/* market */
+.lock-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 14px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-m)}.lock-bar .note{flex:1 1 220px}.lock-state{display:inline-flex;align-items:center;gap:6px}.lock-state.on b{color:var(--gold)}.lock-bar button img{margin-right:6px}
+.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.offer{--c:#999;display:grid;gap:8px;padding:12px;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:var(--r-m);position:relative}
+.offer.disc{border-color:rgba(230,184,92,.55);border-left-color:var(--c);box-shadow:0 0 0 1px rgba(230,184,92,.18) inset}
+.of-top{display:flex;gap:10px;align-items:center}.of-art{width:56px;height:56px;border-radius:var(--r-s);background:color-mix(in srgb,var(--c) 18%,#0b101a);display:grid;place-items:center;flex:none}.of-art img{width:44px;height:44px;object-fit:contain}
+.of-name{display:grid;gap:4px;justify-items:start;min-width:0}.of-name b{overflow-wrap:anywhere}
+.disc-badge{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 5px;border-radius:999px;background:linear-gradient(180deg,#f7dd96,#c8922b);color:#2a1d04;font-weight:800;font-size:12px}
+.skel{height:120px;border-radius:var(--r-m);background:linear-gradient(90deg,var(--bg2),var(--p),var(--bg2));background-size:200% 100%;animation:skel 1.4s linear infinite}.skel.tx-skel{height:52px;margin-bottom:8px}.market-skel{grid-column:auto}
+@keyframes skel{from{background-position:200% 0}to{background-position:-200% 0}}
+/* transactions */
+.tx-list{display:grid;gap:8px}.tx{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:center;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-m)}
+.tx-dir{font-size:13px;text-align:center}.tx.in .tx-dir,.tx.in .tx-amt b{color:var(--ok)}.tx.out .tx-dir,.tx.out .tx-amt b{color:var(--bad)}
+.tx-mid{display:grid;min-width:0}.tx-mid .note{overflow-wrap:anywhere}.tx-amt{display:grid;text-align:right;font-variant-numeric:tabular-nums}.tx-when{grid-column:2/4}
+@media(min-width:700px){.tx{grid-template-columns:28px 1fr auto 170px}.tx-when{grid-column:auto;text-align:right}}
+/* dialogs */
+.purchase .confirm-box{display:grid;gap:12px}.confirm-head{display:flex;gap:12px;align-items:center}.confirm-head>div{display:grid;gap:4px;justify-items:start}.confirm-head img{height:56px;width:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}.kv dt{color:var(--m);font-size:13px}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.kv dd.strong{color:var(--gold);font-weight:800}.kv dd.good{color:var(--gold)}.kv dd.bad{color:var(--bad);font-weight:700}
+.qty-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+/* sell mode in Collection */
+.sell-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-color:rgba(230,184,92,.35)}.sell-bar>div{flex:1 1 220px;display:grid}
+#sellToggle img{margin-right:6px}#sellToggle.on{border-color:var(--gold);color:var(--gold)}
+.card.sellable{cursor:pointer}.card.sellable:hover:not(.nosell){outline:2px solid var(--gold);outline-offset:2px;border-radius:10px}.card.nosell{opacity:.55;cursor:not-allowed}
+.sell-tag{position:absolute;left:6px;right:6px;bottom:6px;z-index:3;text-align:center;padding:3px 4px;border-radius:999px;background:linear-gradient(180deg,#f7dd96,#c8922b);color:#2a1d04;font-weight:800;font-size:12px;pointer-events:none}.sell-tag.off{background:rgba(11,16,26,.85);color:var(--m);font-weight:600}
