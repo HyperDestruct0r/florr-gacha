@@ -1,5 +1,5 @@
 (function(r){
- var cfg=r.CONFIG&&r.CONFIG.supabase,client=null,authCallbacks=[],pendingPackRequestIds={};
+ var cfg=r.CONFIG&&r.CONFIG.supabase,client=null,authCallbacks=[],pendingPackRequestIds={},pendingShopIds={},pendingShopIds={};
  function configured(){return !!(cfg&&cfg.url&&cfg.publishableKey&&cfg.url.indexOf("YOUR_")!==0&&cfg.publishableKey.indexOf("YOUR_")!==0&&r.supabase&&r.supabase.createClient)}
  function init(){if(!client&&configured()){client=r.supabase.createClient(cfg.url,cfg.publishableKey);client.auth.onAuthStateChange(function(_event,session){authCallbacks.forEach(function(fn){fn(session)})})}}
  function need(){init();if(!client)throw new Error("Supabase is not configured. Add your Project URL and publishable key in js/config.js.")}
@@ -7,6 +7,8 @@
  async function signIn(email,password){need();var x=await client.auth.signInWithPassword({email:email,password:password});if(x.error)throw x.error;return x.data}
  async function signOut(){need();var x=await client.auth.signOut();if(x.error)throw x.error}
  async function getSession(){need();var x=await client.auth.getSession();if(x.error)throw x.error;return x.data.session}
+ var PROFILE_COLS="packs,pack_updated_at,total_pulls,openings,packs_standard,packs_rare,packs_legendary,packs_ultra";
+ function shopPacksOf(p){p=p||{};return{standard:p.packs_standard||0,rare:p.packs_rare||0,legendary:p.packs_legendary||0,ultra:p.packs_ultra||0}}
  async function load(){need();var session=await getSession();if(!session)return null;var uid=session.user.id;
   // Load every card in stable pages. Supabase/PostgREST caps each response
   // (commonly at 1,000 rows), so a single select silently truncates large inventories.
@@ -18,29 +20,59 @@
    if(batch.length<pageSize)break;
    from+=pageSize;
   }
-  var profileResult=await client.from("player_profiles").select("packs,pack_updated_at,total_pulls,openings").eq("user_id",uid).maybeSingle();
+  var profileResult=await client.from("player_profiles").select(PROFILE_COLS).eq("user_id",uid).maybeSingle();
+  // Backends that have not run the Pass 1.8 migration yet lack the shop columns: fall back to the original columns.
+  if(profileResult.error)profileResult=await client.from("player_profiles").select("packs,pack_updated_at,total_pulls,openings").eq("user_id",uid).maybeSingle();
   var historyResult=await client.from("pull_history").select("id,opening_id,petal_id,rarity,finish,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(50);
   var warnings=[];if(profileResult.error)warnings.push("profile: "+profileResult.error.message);if(historyResult.error)warnings.push("history: "+historyResult.error.message);
-  var profile=profileResult.data||{},history=historyResult.error?[]:(historyResult.data||[]),state={inventory:{},stats:{totalPulls:profile.total_pulls||0,openings:profile.openings||0},order:0,packs:profile.packs,packUpdatedAt:profile.pack_updated_at,pullHistory:history,cards:rows.map(function(row){return{id:row.id,petalId:row.petal_id,rarity:row.rarity,finish:row.finish}}),loadedCardCount:rows.length,loadWarnings:warnings};
+  var profile=profileResult.data||{},history=historyResult.error?[]:(historyResult.data||[]),state={inventory:{},stats:{totalPulls:profile.total_pulls||0,openings:profile.openings||0},order:0,packs:profile.packs,packUpdatedAt:profile.pack_updated_at,shopPacks:shopPacksOf(profile),pullHistory:history,cards:rows.map(function(row){return{id:row.id,petalId:row.petal_id,rarity:row.rarity,finish:row.finish}}),loadedCardCount:rows.length,loadWarnings:warnings};
   rows.forEach(function(row){var k=row.petal_id+"|"+row.rarity+"|"+row.finish,e=state.inventory[k];if(e)e.qty++;else state.inventory[k]={petalId:row.petal_id,rarity:row.rarity,finish:row.finish,qty:1,first:++state.order}});return state;
  }
  // Read-only: this player's own pack count, used only to re-sync the displayed timer with the server.
- async function loadPackStatus(){need();var session=await getSession();if(!session)return null;var x=await client.from("player_profiles").select("packs,pack_updated_at").eq("user_id",session.user.id).maybeSingle();if(x.error)throw new Error("Could not refresh pack status: "+x.error.message);return x.data?{packs:x.data.packs,packUpdatedAt:x.data.pack_updated_at}:null}
- async function openPack(){
+ async function loadPackStatus(){need();var session=await getSession();if(!session)return null;var x=await client.from("player_profiles").select("packs,pack_updated_at,packs_standard,packs_rare,packs_legendary,packs_ultra").eq("user_id",session.user.id).maybeSingle();if(x.error)x=await client.from("player_profiles").select("packs,pack_updated_at").eq("user_id",session.user.id).maybeSingle();if(x.error)throw new Error("Could not refresh pack status: "+x.error.message);return x.data?{packs:x.data.packs,packUpdatedAt:x.data.pack_updated_at,shopPacks:shopPacksOf(x.data)}:null}
+ async function openPack(packType){
   need();var session=await getSession();if(!session)throw new Error("Sign in to open packs.");
-  var pendingKey="florr.pendingPackOpeningRequestId:"+session.user.id,requestId=null;
-  try{requestId=localStorage.getItem(pendingKey)}catch(_){requestId=pendingPackRequestIds[session.user.id]}
-  if(!requestId)requestId=pendingPackRequestIds[session.user.id];
+  var kind=packType&&packType!=="free"?packType:"free",pendingKey="florr.pendingPackOpeningRequestId:"+session.user.id+(kind==="free"?"":":"+kind),memKey=session.user.id+":"+kind,requestId=null;
+  try{requestId=localStorage.getItem(pendingKey)}catch(_){requestId=pendingPackRequestIds[memKey]}
+  if(!requestId)requestId=pendingPackRequestIds[memKey];
   if(!requestId||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)){
    requestId=crypto.randomUUID();
   }
-  pendingPackRequestIds[session.user.id]=requestId;
+  pendingPackRequestIds[memKey]=requestId;
   try{localStorage.setItem(pendingKey,requestId)}catch(_){}
-  var x=await client.functions.invoke("open-pack",{body:{requestId:requestId}});
+  var body=kind==="free"?{requestId:requestId}:{requestId:requestId,packType:kind};
+  var x=await client.functions.invoke("open-pack",{body:body});
   if(x.error)throw x.error;
-  delete pendingPackRequestIds[session.user.id];try{localStorage.removeItem(pendingKey)}catch(_){}
+  delete pendingPackRequestIds[memKey];try{localStorage.removeItem(pendingKey)}catch(_){}
   return x.data;
  }
+
+ // ---- Pass 1.8 shop & Stars. Every call is an RPC that derives the player from the verified JWT. ----
+ // Mutations carry a client-generated request ID that is kept (localStorage + memory) until the server answers, so a retry after a
+ // lost response or a reload replays the stored result instead of charging twice. The ID is dropped once the server gives a definite answer.
+ var UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+ function shortHash(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return(h>>>0).toString(36)}
+ async function shopMutate(kind,signature,fn,argsFor){
+  need();var session=await getSession();if(!session)throw new Error("Sign in to use the shop.");
+  var key="florr.pendingShop:"+session.user.id+":"+kind+":"+shortHash(signature),raw=null,id=null;
+  try{raw=localStorage.getItem(key)}catch(_){}
+  if(!raw)raw=pendingShopIds[key]||null;
+  // A kept ID is only reused for 10 minutes (the "lost response" window); an older one is dropped so a deliberate repeat purchase is a new purchase.
+  if(raw){var at=raw.indexOf("@"),rid=at>0?raw.slice(0,at):"",ts=at>0?Number(raw.slice(at+1)):0;if(UUID_RE.test(rid)&&Date.now()-ts<600000)id=rid}
+  if(!id)id=crypto.randomUUID();
+  raw=id+"@"+Date.now();pendingShopIds[key]=raw;try{localStorage.setItem(key,raw)}catch(_){}
+  var x=await client.rpc(fn,argsFor(id));
+  // A database/PostgREST error carries a code: the server definitively answered, so the request ID is spent. No code = network failure: keep the ID.
+  if(x.error&&!x.error.code)throw friendly(x.error);
+  delete pendingShopIds[key];try{localStorage.removeItem(key)}catch(_){}
+  if(x.error)throw friendly(x.error);
+  return x.data}
+ async function shopState(){return await rpc("shop_get_state")}
+ async function sellCards(cardIds){var ids=cardIds.slice().sort();return await shopMutate("sell",ids.join(","),"shop_sell_cards",function(id){return{p_card_ids:ids,p_request_id:id}})}
+ async function buyPacks(packType,quantity){return await shopMutate("packs",packType+"|"+quantity,"shop_buy_packs",function(id){return{p_pack_type:packType,p_quantity:quantity,p_request_id:id}})}
+ async function buyPetal(rotationId,slot,quantity,expectedUnitPrice){return await shopMutate("petal",rotationId+"|"+slot+"|"+quantity,"shop_buy_petal",function(id){return{p_rotation_id:rotationId,p_slot:slot,p_quantity:quantity,p_request_id:id,p_expected_unit_price:expectedUnitPrice}})}
+ async function lockMarket(rotationId){return await rpc("shop_lock_market",{p_rotation_id:rotationId})}
+ async function unlockMarket(){return await rpc("shop_unlock_market")}
 
  function friendly(e){var m=(e&&e.message)||"Request failed.",x=/^([A-Z_]+):\s*([\s\S]*)$/.exec(m);var err=new Error(x?x[2]:m);err.code=x?x[1]:null;return err}
  async function rpc(name,args){need();var x=await client.rpc(name,args||{});if(x.error)throw friendly(x.error);return x.data}
@@ -64,5 +96,5 @@
  async function tradeHistory(limit,offset){return await rpc("trade_history",{p_limit:limit,p_offset:offset})||[]}
  async function tradeNotifications(limit){return await rpc("trade_notifications_list",{p_limit:limit})||[]}
  async function tradeMarkRead(ids){return await rpc("trade_mark_notifications_read",{p_ids:ids||null})}
- r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,loadPackStatus:loadPackStatus,openPack:openPack,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers,tradeList:tradeList,tradeGet:tradeGet,tradeCreate:tradeCreate,tradeLookupCollection:tradeLookupCollection,tradeAccept:tradeAccept,tradeDecline:tradeDecline,tradeCancel:tradeCancel,tradeHistory:tradeHistory,tradeNotifications:tradeNotifications,tradeMarkRead:tradeMarkRead};
+ r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,loadPackStatus:loadPackStatus,openPack:openPack,shopState:shopState,sellCards:sellCards,buyPacks:buyPacks,buyPetal:buyPetal,lockMarket:lockMarket,unlockMarket:unlockMarket,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers,tradeList:tradeList,tradeGet:tradeGet,tradeCreate:tradeCreate,tradeLookupCollection:tradeLookupCollection,tradeAccept:tradeAccept,tradeDecline:tradeDecline,tradeCancel:tradeCancel,tradeHistory:tradeHistory,tradeNotifications:tradeNotifications,tradeMarkRead:tradeMarkRead};
 })(window);
