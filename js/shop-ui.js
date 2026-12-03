@@ -47,7 +47,7 @@ function render(){
  if(!signed){var b=el("button","primary","Sign in");b.type="button";b.onclick=function(){UIKit.show("profile")};var box=$("shopEmpty");box.innerHTML="";box.appendChild(K.empty("shop","Sign in to use the shop","Stars, packs and the Petal Market belong to your account.",b));return}
  var ld=$("shopLoading");ld.innerHTML="";
  if(S.error&&!S.data){ld.appendChild(K.errorBox("Could not load the shop: "+S.error,function(){load()}));}
- renderPacks();renderMarket();renderTx();renderCap();
+ renderPacks();renderMarket();renderCap();
 }
 
 // ---------------- Pack Shop ----------------
@@ -196,8 +196,8 @@ function txDetail(t){
  if(t.type==="pack_purchase")return(r.quantity||1)+" × "+(r.pack_name||r.pack_type);
  if(t.type==="petal_purchase")return(r.quantity||1)+" × "+(r.name||r.petal_id)+" ("+r.rarity+")"+(r.discount_pct>0?" · −"+r.discount_pct+"%":"");
  return""}
-function renderTx(){
- var box=$("txList");if(!box)return;box.innerHTML="";
+function renderTx(box){
+ if(!box)return;box.innerHTML="";
  if(!S.data){box.appendChild(skeletons(3,"tx-skel"));return}
  var list=S.data.transactions||[];
  if(!list.length){box.appendChild(K.empty("history","No transactions yet","Sell a card or buy a pack and it will show up here."));return}
@@ -208,6 +208,14 @@ function renderTx(){
   var amt=el("div","tx-amt");amt.innerHTML='<b>'+(inn?"+":"−")+fmt(Math.abs(t.amount))+' ★</b><span class="note">Balance '+fmt(t.balance_after)+' ★</span>';row.appendChild(amt);
   row.appendChild(el("time","note tx-when",new Date(t.created_at).toLocaleString()));
   box.appendChild(row)})}
+
+
+function showHistory(){
+ if(!S.data){K.toast("Transaction history is still loading.","info");load({quiet:true}).then(function(){if(S.data)showHistory()});return}
+ var content=el("div","history-modal-content"),note=el("p","note","Your latest 15 transactions. Incoming Stars are shown in green; spending is shown in red.");
+ var list=el("div","tx-list");content.appendChild(note);content.appendChild(list);renderTx(list);
+ K.modal({title:"Transaction History",cls:"modal-history",content:content});
+}
 
 // ---------------- card selling (opened from the Collection's sell mode) ----------------
 function sellIds(entry){
@@ -249,6 +257,7 @@ function onShow(){render();if(!UIKit.isSigned()){stopTick();return}startTick();i
 function onState(){load({quiet:true})}
 function onSignOut(){S.data=null;S.error=null;S.balance=null;shown=null;S.qty={pack:{},petal:{}};stopTick();var chip=$("hdrStars");if(chip)chip.hidden=true;var c=$("hdrStarCount");if(c)c.textContent="0";render()}
 document.addEventListener("click",function(e){
+ var h=e.target.closest&&e.target.closest("[data-shop-history]");if(h){showHistory();return}
  var j=e.target.closest&&e.target.closest("[data-jump]");if(j){var t=$(j.dataset.jump);if(t)t.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"})}
  if(e.target.closest&&e.target.closest("#shopSellGo")){UIKit.show("inventory");UIKit.setSellMode(true)}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&UIKit.isSigned()&&S.data&&UIKit.current()==="shop")load({quiet:true})});
