@@ -24,7 +24,7 @@ function card(e,flip,qty){var p=byId[e.petalId],d=document.createElement("div");
  return d}
 
 // ---------------- navigation ----------------
-var GROUP={gacha:"gacha",inventory:"collection",book:"collection",trade:"collection",history:"collection",craft:"craft",leaderboard:"leaderboard",player:"leaderboard",profile:"profile",shop:"shop",settings:"settings"};
+var GROUP={gacha:"gacha",inventory:"collection",book:"collection",trade:"collection",history:"collection",craft:"craft",leaderboard:"leaderboard",player:"leaderboard",profile:"profile",shop:"shop",trivia:"trivia",settings:"settings"};
 var TABS=[["inventory","Cards","cards"],["book","Collection Book","book"],["trade","Trading","trade"],["history","Pull History","history"]];
 var current="gacha";
 function buildTabs(){document.querySelectorAll(".subtabs").forEach(function(box){box.innerHTML="";box.setAttribute("role","tablist");TABS.forEach(function(t){var b=el("button",t[0]===current?"on":"");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",t[0]===current?"true":"false");b.dataset.p=t[0];b.appendChild(K.icon(t[2]));b.appendChild(el("span","",t[1]));box.appendChild(b)})})}
@@ -32,9 +32,9 @@ function show(p){
  if(!$(p))return;current=p;
  document.querySelectorAll(".page").forEach(function(x){x.classList.toggle("on",x.id===p)});
  var g=GROUP[p];
- document.querySelectorAll("#nav button,#bottomNav button[data-g]").forEach(function(b){var on=b.dataset.g===g||(b.id==="moreBtn"&&(g==="profile"||g==="shop"||g==="settings"));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ document.querySelectorAll("#nav button,#bottomNav button[data-g]").forEach(function(b){var on=b.dataset.g===g||(b.id==="moreBtn"&&(g==="profile"||g==="shop"||g==="trivia"||g==="settings"));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  closeMore();buildTabs();
- if(p!=="inventory"&&sellMode){sellMode=false;var st=$("sellToggle");if(st){st.setAttribute("aria-pressed","false");st.classList.remove("on")}$("sellBar").hidden=true}if(p==="inventory"){invLimit=PAGE_STEP;inv()}if(p==="book")book();if(p==="profile")prof();if(p==="history")renderHistory();if(p==="shop")renderShop();
+ if(p!=="inventory"&&sellMode){sellMode=false;var st=$("sellToggle");if(st){st.setAttribute("aria-pressed","false");st.classList.remove("on")}$("sellBar").hidden=true}if(p==="inventory"){invLimit=PAGE_STEP;inv()}if(p==="book")book();if(p==="profile")prof();if(p==="history")renderHistory();if(p==="shop")renderShop();if(p==="trivia"&&window.TriviaUI)TriviaUI.onShow();
  if(p==="craft"&&window.CraftUI)CraftUI.onShow();if(p==="trade"&&window.TradeUI)TradeUI.onShow();if(p==="leaderboard"&&window.SocialUI)SocialUI.onShowLeaderboard();
  window.scrollTo(0,0);
 }
@@ -108,7 +108,7 @@ async function syncPacks(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&state.packs!==undefined)syncPacks()});
 
-async function refreshCloud(){var remote=await Cloud.load();if(remote){state=remote;S.save(C,store,withoutCards(state));renderPackStatus();if(current==="inventory")inv();if(current==="book")book();prof();renderHistory();if(window.CraftUI)CraftUI.onState();if(window.ShopUI)ShopUI.onState();var msg="Cloud inventory loaded: "+remote.loadedCardCount+" card(s).";if(remote.loadWarnings&&remote.loadWarnings.length)msg+=" Some account data could not load ("+remote.loadWarnings.join("; ")+").";authStatus(msg);}}
+async function refreshCloud(){var remote=await Cloud.load();if(remote){state=remote;S.save(C,store,withoutCards(state));renderPackStatus();if(current==="inventory")inv();if(current==="book")book();prof();renderHistory();if(window.CraftUI)CraftUI.onState();if(window.ShopUI)ShopUI.onState();if(window.TriviaUI)TriviaUI.onState();var msg="Cloud inventory loaded: "+remote.loadedCardCount+" card(s).";if(remote.loadWarnings&&remote.loadWarnings.length)msg+=" Some account data could not load ("+remote.loadWarnings.join("; ")+").";authStatus(msg);}}
 
 // ---------------- opening packs ----------------
 async function errText(e){var msg=(e&&e.message)||"Unable to open pack.";try{if(e&&e.context&&typeof e.context.json==="function"){var body=await e.context.json();if(body&&body.error)msg=body.error}}catch(_){}return msg.replace(/^FunctionsHttpError: /,"")}
@@ -255,14 +255,14 @@ $("fR").innerHTML='<option value="">All rarities</option>'+C.rarities.map(functi
 $("fF").innerHTML='<option value="">All finishes</option>'+C.finishes.map(function(r){return"<option>"+r+"</option>"}).join("");
 function ownedEntries(){return Object.keys(state.inventory).map(function(k){return state.inventory[k]}).filter(function(e){return byId[e.petalId]&&G.isVerified(byId[e.petalId])})}
 function invStats(){
- var p=G.profile(DB,C,state),score="–";try{score=Scoring.totalScore(ownedEntries().map(function(e){return{rarity:e.rarity,finish:e.finish,qty:e.qty}})).toLocaleString("en-US")}catch(_){}
+ var p=G.profile(DB,C,state),score="–";try{score=Scoring.totalScore(ownedEntries().map(function(e){return{rarity:e.rarity,finish:e.finish,petalId:e.petalId,qty:e.qty}})).toLocaleString("en-US")}catch(_){}
  var items=[["Cards",fmt(p.cards)],["Petals discovered",p.uniquePetals+" / "+G.visiblePetals(DB).length],["Completion",p.completion.pct.toFixed(1)+"%"],["Holographic",fmt(p.holo)],["Golden",fmt(p.gold)],["Collection score",score]];
  $("invStats").innerHTML=items.map(function(x){return'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join("");
 }
 // ---- Pass 1.8 sell mode: cards become pick targets; the server decides what is actually sellable ----
 var sellMode=false;
 function decorateSell(c,e){
- var v=window.Economy?Economy.sellValue(e.rarity,e.finish):null;c.classList.add("sellable");
+ var v=window.Economy?Economy.sellValue(e.rarity,e.finish,e.petalId):null;c.classList.add("sellable");
  if(v===null){c.classList.add("nosell");c.appendChild(el("span","sell-tag off","Can't sell"));return}
  c.appendChild(el("span","sell-tag","Sell · "+fmt(v)+" ★"));c.tabIndex=0;c.setAttribute("role","button");
  var go=function(){if(window.ShopUI)ShopUI.sell(e)};c.onclick=go;c.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}};
@@ -300,7 +300,7 @@ function prof(){var p=G.profile(DB,C,state);$("stats").innerHTML=[["Game version
  var counts={};ownedEntries().forEach(function(e){counts[e.rarity]=(counts[e.rarity]||0)+e.qty});
  $("profRarities").innerHTML=C.scoring.rarityOrder.slice().reverse().map(function(r){return'<div style="--c:'+(C.colors[r]||"#999")+'">'+r+'<b>'+fmt(counts[r]||0)+'</b></div>'}).join("")}
 function authStatus(msg){$("authStatus").textContent=msg}
-function renderAuth(session){var signed=!!(session&&session.user);isSigned=signed;$("authSignedOut").hidden=signed;$("authSignedIn").hidden=!signed;identity.email=signed?(session.user.email||"Signed-in user"):null;if(!signed){identity.name=null;state.packs=undefined;state.shopPacks=undefined;if(window.ShopUI)ShopUI.onSignOut()}if(signed)authStatus("Signed in. Loading your cloud inventory…");else authStatus("Not signed in. Sign in to open server-authoritative packs.");setIdentity();renderPackStatus();}
+function renderAuth(session){var signed=!!(session&&session.user);isSigned=signed;$("authSignedOut").hidden=signed;$("authSignedIn").hidden=!signed;identity.email=signed?(session.user.email||"Signed-in user"):null;if(!signed){identity.name=null;state.packs=undefined;state.shopPacks=undefined;if(window.ShopUI)ShopUI.onSignOut();if(window.TriviaUI)TriviaUI.onSignOut()}if(signed)authStatus("Signed in. Loading your cloud inventory…");else authStatus("Not signed in. Sign in to open server-authoritative packs.");setIdentity();renderPackStatus();}
 if(window.Cloud&&Cloud.isConfigured()){Cloud.onAuthChange(function(session){renderAuth(session);if(session)refreshCloud().catch(function(e){authStatus("Cloud load failed: "+e.message)});});Cloud.getSession().then(async function(session){renderAuth(session);if(session){await refreshCloud();}}).catch(function(e){authStatus("Connection error: "+e.message)});
  $("signUpBtn").onclick=async function(){try{authStatus("Creating account…");var r=await Cloud.signUp($("authEmail").value.trim(),$("authPassword").value);if(r.needsEmail)authStatus("Check your email to confirm your account, then log in.");else authStatus("Account created.")}catch(e){authStatus(e.message);K.toast(e.message,"error")}};
  $("signInBtn").onclick=async function(){try{authStatus("Logging in…");await Cloud.signIn($("authEmail").value.trim(),$("authPassword").value);renderAuth(await Cloud.getSession());await refreshCloud();$("summary").textContent="";authStatus("Cloud inventory loaded: "+(state.loadedCardCount||0)+" card(s).");K.toast("Signed in.","success")}catch(e){authStatus(e.message);K.toast(e.message,"error")}};

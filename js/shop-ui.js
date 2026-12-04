@@ -194,7 +194,7 @@ function sellIds(entry){
  return(st.cards||[]).filter(function(c){return c.petalId===entry.petalId&&c.rarity===entry.rarity&&c.finish===entry.finish&&!isRes(c.id)}).map(function(c){return c.id})}
 async function sell(entry){
  if(!UIKit.isSigned())return;
- var unit=Economy.sellValue(entry.rarity,entry.finish);if(unit===null){K.toast("Unique cards cannot be sold.","info");return}
+ var unit=Economy.sellValue(entry.rarity,entry.finish,entry.petalId);if(unit===null){K.toast("Unique cards cannot be sold.","info");return}
  var ids=sellIds(entry),owned=entry.qty,p=byId()[entry.petalId];
  if(!ids.length){K.toast("These cards are part of an active trade offer. Cancel the trade first.","error");return}
  if(S.balance===null)await load({quiet:true});

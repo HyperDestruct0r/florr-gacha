@@ -2,9 +2,10 @@
 // the database is authoritative for scores, usernames and rankings.
 (function(r){
 var C=(typeof module!=="undefined"&&typeof require==="function")?require("./config"):r.CONFIG;
-function cardScore(rarity,finish){var p=C.scoring.rarityPoints[rarity],m=C.scoring.finishMultipliers[finish];if(!Number.isSafeInteger(p)||!Number.isSafeInteger(m))throw new Error("Unknown rarity/finish: "+rarity+"/"+finish);return p*m}
+// petalId is optional: special petals (Square, Mimic, Yggdrasil, Nazar Amulet) multiply by their Common base score; every other petal uses base 1.
+function cardScore(rarity,finish,petalId){var p=C.scoring.rarityPoints[rarity],m=C.scoring.finishMultipliers[finish],b=(petalId&&Object.prototype.hasOwnProperty.call(C.scoring.specialBase,petalId))?C.scoring.specialBase[petalId]:1;if(!Number.isSafeInteger(p)||!Number.isSafeInteger(m))throw new Error("Unknown rarity/finish: "+rarity+"/"+finish);return b*p*m}
 // Exact integer total for an array of {rarity,finish[,qty]}; BigInt so very large collections stay exact.
-function totalScore(cards){var t=0n;cards.forEach(function(c){t+=BigInt(cardScore(c.rarity,c.finish))*BigInt(c.qty===undefined?1:c.qty)});return t}
+function totalScore(cards){var t=0n;cards.forEach(function(c){t+=BigInt(cardScore(c.rarity,c.finish,c.petalId))*BigInt(c.qty===undefined?1:c.qty)});return t}
 function normalizeUsername(n){return String(n).toLowerCase()}
 function usernameProblem(n){
  var U=C.username;if(typeof n!=="string"||!n)return"Enter a username.";

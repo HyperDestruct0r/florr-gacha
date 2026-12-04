@@ -20,12 +20,16 @@
   rarityOrder:["Common","Unusual","Rare","Epic","Legendary","Mythic","Ultra","Super","Unique","Eternal"],
   rarityPoints:{Common:1,Unusual:5,Rare:25,Epic:125,Legendary:625,Mythic:3125,Ultra:15625,Super:78125,Unique:390625,Eternal:546875},
   finishMultipliers:{Normal:1,Holographic:3,Golden:9},
+  // Special petals: Common-rarity base score. Card score = base x rarityPoints x finish multiplier (ordinary petals: base 1).
+  specialBase:{square:625,mimic:400,yggdrasil:250,"nazar-amulet":100},
   tieBreakOrder:["Eternal","Unique","Super","Ultra","Mythic","Legendary","Epic","Rare","Unusual","Common"]},
  economy:{
   // DISPLAY COPY ONLY. The database (star_sell_prices, star_finish_multipliers, shop_pack_types, shop_discount_tiers) and the open-pack
   // Edge Function are the authority; tests/pass18.test.js keeps every number below identical to them.
   sellPrices:{Common:1,Unusual:1,Rare:2,Epic:12,Legendary:62,Mythic:312,Ultra:1562,Super:7812,Eternal:54687},
   sellFinishMultipliers:{Normal:1,Holographic:3,Golden:9},
+  // Special petals sell for exactly 2x the ordinary price of the same rarity + finish (all four use the same multiplier).
+  specialSellMultiplier:{square:2,mimic:2,yggdrasil:2,"nazar-amulet":2},
   marketRarities:["Common","Unusual","Rare","Epic","Legendary","Mythic","Ultra","Super","Eternal"],
   // Petal Market base prices = the leaderboard scoring value of a Normal card of that rarity (Eternal is 7x Super, not 5x).
   marketBasePrices:{Common:1,Unusual:5,Rare:25,Epic:125,Legendary:625,Mythic:3125,Ultra:15625,Super:78125,Eternal:546875},
@@ -38,6 +42,13 @@
    ultra:{name:"Ultra Pack",price:30060,oddsBp:{Ultra:8000,Super:1500,Eternal:500}}},
   packFinishBp:{Normal:9850,Holographic:100,Golden:50},
   maxPacksPerPurchase:10,maxSellPerRequest:1000,historyLimit:15},
+ trivia:{
+  // DISPLAY ONLY. Cooldown, daily limit, rewards, cap policy and all rules live in the database (trivia_config / trivia_reward_config)
+  // and arrive with every state response; nothing below is a rule or a reward amount.
+  historyPageSize:20,
+  difficulties:{easy:"Easy",medium:"Medium",hard:"Hard",expert:"Expert"},
+  reportReasons:{incorrect:"The answer is incorrect",ambiguous:"The question is ambiguous or unclear",outdated:"The information is outdated",duplicate:"It duplicates another question",other:"Something else"},
+  packNames:{free:"Pack",standard:"Standard Pack",rare:"Rare Pack",legendary:"Legendary Pack",ultra:"Ultra Pack"}},
  username:{minLength:3,maxLength:16,pattern:"^[A-Za-z0-9_]{3,16}$",
   reserved:["admin","administrator","moderator","mod","system","sys","support","staff","owner","root","superuser","server","bot","official","florr","petalgacha","null","undefined","anonymous","deleted","everyone","here"]},
  leaderboard:{pageSize:25,categories:["value","cards","unique","completion"]},

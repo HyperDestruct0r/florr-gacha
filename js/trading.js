@@ -16,8 +16,8 @@ function pickable(cards,reservedIds,draftIds,thisTradeIds){
  return cards.filter(function(c){return isTradable(c)&&!dr[c.id]&&(!res[c.id]||mine[c.id])})}
 function diff(oldIds,newIds){var o={},n={};oldIds.forEach(function(i){o[i]=1});newIds.forEach(function(i){n[i]=1});
  return{added:newIds.filter(function(i){return!o[i]}),removed:oldIds.filter(function(i){return!n[i]}),changed:oldIds.length!==newIds.length||newIds.some(function(i){return!o[i]})}}
-// Exact integer total (BigInt) of {rarity,finish} items using the display copy of the scoring table.
-function total(items){return S.totalScore(items.map(function(i){return{rarity:i.rarity,finish:i.finish}}))}
+// Exact integer total (BigInt) of {rarity,finish,petalId|petal_id} items using the display copy of the scoring table.
+function total(items){return S.totalScore(items.map(function(i){return{rarity:i.rarity,finish:i.finish,petalId:i.petalId||i.petal_id}}))}
 function netScore(giveItems,getItems){return total(getItems)-total(giveItems)}
 function fmtSigned(n){var v=BigInt(n);return(v>0n?"+":v<0n?"−":"")+(v<0n?-v:v).toLocaleString("en-US")}
 // Why the accept button is (not) available. Returns null when accepting is allowed.

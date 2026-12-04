@@ -4,8 +4,9 @@
 var C=(typeof module!=="undefined"&&typeof require==="function")?require("./config"):r.CONFIG,E=C.economy;
 function stars(n){return Number(n).toLocaleString("en-US")}
 // Value of one card when sold; null = cannot be sold (Unique, or unknown rarity/finish).
-function sellValue(rarity,finish){var p=E.sellPrices[rarity],m=E.sellFinishMultipliers[finish];return(Number.isSafeInteger(p)&&Number.isSafeInteger(m))?p*m:null}
-function isSellable(card){return !!card&&card.rarity!=="Unique"&&sellValue(card.rarity,card.finish)!==null}
+// petalId is optional: special petals sell for E.specialSellMultiplier[petal] x the ordinary price (same rarity + finish).
+function sellValue(rarity,finish,petalId){var p=E.sellPrices[rarity],m=E.sellFinishMultipliers[finish],x=(petalId&&Object.prototype.hasOwnProperty.call(E.specialSellMultiplier,petalId))?E.specialSellMultiplier[petalId]:1;return(Number.isSafeInteger(p)&&Number.isSafeInteger(m))?p*m*x:null}
+function isSellable(card){return !!card&&card.rarity!=="Unique"&&sellValue(card.rarity,card.finish,card.petalId)!==null}
 // ceil(base * (100 - pct) / 100) in integer arithmetic: whole Stars, rounded up, identical to the SQL.
 function discountedPrice(base,pct){return Math.floor((base*(100-pct)+99)/100)}
 function bpTotal(table){return Object.keys(table).reduce(function(a,k){return a+table[k]},0)}
