@@ -19,6 +19,8 @@
 <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
 <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
 <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></symbol>
+<symbol id="i-trivia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2 1-1.2 1.9M12 16.6v.1"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></symbol>
@@ -55,6 +57,7 @@
   <button type="button" data-p="leaderboard" data-g="leaderboard" data-tip="Leaderboard"><svg class="ic" aria-hidden="true"><use href="#i-leaderboard"/></svg><span>Leaderboard</span></button>
   <button type="button" data-p="profile" data-g="profile" data-tip="Profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg><span>Profile</span></button>
   <button type="button" data-p="shop" data-g="shop" data-tip="Shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg><span>Shop</span></button>
+  <button type="button" data-p="trivia" data-g="trivia" data-tip="Trivia"><svg class="ic" aria-hidden="true"><use href="#i-trivia"/></svg><span>Trivia</span></button>
   <button type="button" data-p="settings" data-g="settings" data-tip="Settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
  </nav>
  <div class="side-foot"><button id="quickMute" type="button" class="icon-btn" aria-label="Mute sound effects" data-tip="Sound effects"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg></button><span class="ver" id="verLabel"></span></div>
@@ -198,6 +201,16 @@
   <div class="set-row"><div><b>Rarity effects</b><span class="note">Glow and flare on higher-rarity reveals.</span></div><label class="switch"><input id="setFx" type="checkbox"><span class="track"></span><span class="sr">Rarity effects</span></label></div>
   <div class="bar"><button id="setReset" type="button" class="ghost">Restore defaults</button></div></div>
 </section>
+<section id="trivia" class="page" aria-labelledby="trivTitle">
+ <div class="page-head"><div><h1 id="trivTitle">Trivia</h1><p class="sub">Answer questions about Florr and earn Stars or packs.</p></div></div>
+ <div id="trivBody">
+  <div id="trivTabs" class="triv-tabs" role="tablist" aria-label="Trivia sections"></div>
+  <div id="trivLoading"></div>
+  <div id="trivPlay"></div><div id="trivStats" hidden></div><div id="trivHistory" hidden></div>
+ </div>
+ <div id="trivSignedOut" class="panel" hidden><div id="trivEmpty"></div></div>
+</section>
+
 
 </main>
 
@@ -208,8 +221,8 @@
  <button type="button" data-p="leaderboard" data-g="leaderboard"><svg class="ic" aria-hidden="true"><use href="#i-leaderboard"/></svg><span>Ranks</span></button>
  <button type="button" id="moreBtn" data-g="more" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg><span>More</span></button>
 </nav>
-<div id="moreMenu" class="more-menu" hidden role="menu"><button type="button" role="menuitem" data-p="profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg>Profile</button><button type="button" role="menuitem" data-p="shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>Shop</button><button type="button" role="menuitem" data-p="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button></div>
+<div id="moreMenu" class="more-menu" hidden role="menu"><button type="button" role="menuitem" data-p="profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg>Profile</button><button type="button" role="menuitem" data-p="shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>Shop</button><button type="button" role="menuitem" data-p="trivia"><svg class="ic" aria-hidden="true"><use href="#i-trivia"/></svg>Trivia</button><button type="button" role="menuitem" data-p="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button></div>
 </div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="data/petals.js"></script><script src="js/config.js"></script><script src="js/scoring.js"></script><script src="js/gacha.js"></script><script src="js/crafting.js"></script><script src="js/storage.js"></script><script src="js/settings.js"></script><script src="js/audio.js"></script><script src="js/kit.js"></script><script src="js/economy.js"></script><script src="js/cloud.js"></script><script src="js/ui.js"></script><script src="js/shop-ui.js"></script><script src="js/craft-ui.js"></script><script src="js/social-ui.js"></script><script src="js/trading.js"></script><script src="js/trade-ui.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="data/petals.js"></script><script src="js/config.js"></script><script src="js/scoring.js"></script><script src="js/gacha.js"></script><script src="js/crafting.js"></script><script src="js/storage.js"></script><script src="js/settings.js"></script><script src="js/audio.js"></script><script src="js/kit.js"></script><script src="js/economy.js"></script><script src="js/cloud.js"></script><script src="js/ui.js"></script><script src="js/shop-ui.js"></script><script src="js/trivia.js"></script><script src="js/trivia-ui.js"></script><script src="js/craft-ui.js"></script><script src="js/social-ui.js"></script><script src="js/trading.js"></script><script src="js/trade-ui.js"></script>
 </body></html>
