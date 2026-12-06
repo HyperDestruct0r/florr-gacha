@@ -66,7 +66,7 @@ main{grid-row:2;min-width:0;width:100%;max-width:1220px;margin:0 auto;padding:24
 .toast{display:flex;gap:10px;align-items:flex-start;background:var(--p2);border:1px solid var(--line2);border-left:3px solid var(--cy);padding:11px 14px;border-radius:var(--r-s);box-shadow:var(--shadow);font-size:14px;animation:toastIn .2s ease-out}.toast.error{border-left-color:var(--bad)}.toast.success{border-left-color:var(--ok)}.toast.out{opacity:0;transition:opacity .2s}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:699px){.toasts{bottom:calc(84px + env(safe-area-inset-bottom));right:10px;left:10px;max-width:none}}
-.modal-back{position:fixed;inset:0;z-index:60;background:rgba(8,11,18,.84);display:grid;place-items:center;padding:16px;overflow:auto;animation:fade .15s}.modal-back.out{opacity:0;transition:opacity .15s}
+.modal-back{position:fixed;inset:0;z-index:80;background:rgba(8,11,18,.84);display:grid;place-items:center;padding:16px;overflow:auto;animation:fade .15s}.modal-back.out{opacity:0;transition:opacity .15s}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .modal{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r-l);width:100%;max-width:520px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .18s ease-out}.modal-sm{max-width:440px}
 @keyframes pop{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
