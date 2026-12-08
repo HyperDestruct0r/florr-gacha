@@ -242,3 +242,41 @@ html[data-fx=off] .card.hit .f,html[data-fx=off] .card.hit .f::after,html[data-f
 #sellToggle img{margin-right:6px}#sellToggle.on{border-color:var(--gold);color:var(--gold)}
 .card.sellable{cursor:pointer}.card.sellable:hover:not(.nosell){outline:2px solid var(--gold);outline-offset:2px;border-radius:10px}.card.nosell{opacity:.55;cursor:not-allowed}
 .sell-tag{position:absolute;left:6px;right:6px;bottom:6px;z-index:3;text-align:center;padding:3px 4px;border-radius:999px;background:linear-gradient(180deg,#f7dd96,#c8922b);color:#2a1d04;font-weight:800;font-size:12px;pointer-events:none}.sell-tag.off{background:rgba(11,16,26,.85);color:var(--m);font-weight:600}
+
+/* ---------- Pass 2.0: inventory breakdown, pack picker sub-labels, referrals ---------- */
+.pt .pt-sub{font-size:11px;color:var(--gold)}
+.pack-inv{display:grid;gap:6px;margin-top:8px}.pack-inv[hidden]{display:none}
+.pinv-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pinv-title{font-size:12px;color:var(--m);min-width:104px}
+.pinv-chip{display:inline-flex;gap:6px;padding:3px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line2);font-size:12px;color:var(--m)}.pinv-chip b{color:var(--t);font-variant-numeric:tabular-nums}
+.ref-linkrow{display:flex;gap:8px;flex-wrap:wrap}.ref-linkrow input{flex:1 1 240px;min-width:0}
+.ref-h{margin:16px 0 8px;font-size:14px;color:var(--gold)}
+.ref-mine,.ref-row{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-m);padding:10px 12px;display:grid;gap:6px;margin-top:10px}
+.ref-list{display:grid;gap:8px}.ref-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ref-top b{overflow-wrap:anywhere;margin-right:auto}
+.ref-chip{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--p);color:var(--m);border:1px solid var(--line2)}.ref-chip.ok{color:var(--ok);border-color:var(--ok)}.ref-chip.gold{color:var(--gold);border-color:var(--gold)}
+.ref-pending{color:var(--gold)}.ref-pending[hidden]{display:none}
+.po-buy .small{align-self:center}
+
+/* ---------- Pass 1.9A Trivia styles (carried over from the 1.9A reference build; absent from the supplied frontend CSS) ---------- */
+/* ===== Pass 1.9A Trivia ===== */
+.triv-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.triv-tabs button{padding:8px 16px;border-radius:999px;background:var(--bg2);border:1px solid var(--line2);color:var(--m);font-weight:600;cursor:pointer}.triv-tabs button.on{color:var(--t);border-color:var(--cyan);background:rgba(66,185,232,.12)}
+.triv-dash,.triv-q,.triv-result{margin-bottom:16px}
+.triv-status{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}.triv-status .ic{width:34px;height:34px;color:var(--cyan)}.triv-status.daily .ic,.triv-status.cooldown .ic{color:var(--gold)}.triv-status-text{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}.triv-status-text b{font-size:19px}
+.triv-daily{margin-bottom:14px}.triv-daily-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-weight:600}
+.triv-stats-mini,.triv-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.triv-stat{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2)}.triv-stat b{font-size:20px;color:var(--gold)}
+.triv-rules{margin:12px 0 0}
+.triv-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.triv-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--bg2);border:1px solid var(--line2);color:var(--m);text-transform:capitalize}
+.triv-chip.diff-easy{color:#7eef6d}.triv-chip.diff-medium{color:#ffe65d}.triv-chip.diff-hard{color:#ff9a5d}.triv-chip.diff-expert{color:#ff2b75}.triv-chip.test{color:#111;background:var(--gold);border-color:var(--gold)}.triv-chip.ok{color:var(--ok)}.triv-chip.bad{color:var(--bad)}
+.triv-text{margin:0 0 14px;font-size:21px;line-height:1.35}
+.triv-options{display:grid;gap:10px}.triv-opt{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);color:var(--t);font-size:16px;cursor:pointer;width:100%}
+button.triv-opt:hover:not(:disabled){border-color:var(--cyan)}.triv-opt.on{border-color:var(--cyan);background:rgba(66,185,232,.14);box-shadow:0 0 0 2px rgba(66,185,232,.25)}
+.triv-letter{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--panel2,#29374B);color:var(--cyan)}.triv-opt-text{flex:1}
+.triv-options.result .triv-opt{cursor:default}.triv-opt.correct{border-color:var(--ok);background:rgba(91,214,138,.12)}.triv-opt.wrong{border-color:var(--bad);background:rgba(255,123,123,.1)}.triv-tag{font-size:12px;font-weight:700;color:var(--m)}
+.triv-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.triv-banner{display:flex;align-items:center;gap:10px;font-size:22px;margin-bottom:10px}.triv-result.good .triv-banner .ic{color:var(--ok)}.triv-result.bad .triv-banner .ic{color:var(--bad)}
+.triv-explain{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg2);border-left:3px solid var(--gold)}.triv-explain p{margin:6px 0 0}
+.triv-rewards{margin-top:16px}.triv-rewards h3{margin:0 0 4px}.triv-reward-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:10px}
+.triv-reward{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px;border-radius:14px;background:var(--bg2);border:1px solid var(--line2);color:var(--t);cursor:pointer}.triv-reward b{font-size:20px;color:var(--gold)}.triv-reward:hover:not(:disabled){border-color:var(--gold)}.triv-reward:disabled{opacity:.5;cursor:not-allowed}.note.warn{color:var(--gold)}
+.triv-table{width:100%;border-collapse:collapse}.triv-table th,.triv-table td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line2)}
+.triv-history{display:grid;gap:10px;margin-bottom:12px}.triv-hist{padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);border-left:3px solid var(--line2)}.triv-hist.good{border-left-color:var(--ok)}.triv-hist.bad{border-left-color:var(--bad)}.triv-hist-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.triv-when{margin-left:auto}.triv-hist-q{margin:0 0 4px;font-weight:600}.triv-hist p.note{margin:2px 0}
+.triv-report{display:grid;gap:10px}.triv-report select,.triv-report textarea{width:100%}
+@media(max-width:699px){.triv-text{font-size:18px}.triv-status-act{width:100%}.triv-status-act button{width:100%}}
