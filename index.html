@@ -44,7 +44,7 @@
  <button class="brand" type="button" data-p="gacha" aria-label="Florr Gacha — go to Gacha"><img src="assets/logo-icon.svg" alt="" width="36" height="36" class="brand-emblem"><img src="assets/wordmark.svg" alt="Florr Gacha" class="brand-word" height="20"></button>
  <div class="topbar-right">
   <button id="hdrStars" class="chip-info star-chip" type="button" data-p="shop" hidden aria-label="Star balance — open Shop"><img src="assets/shop/star.svg" alt="" width="18" height="18" class="star-ic"><b id="hdrStarCount">0</b></button>
-  <span id="hdrPacks" class="chip-info" hidden data-tip="Unopened packs"><svg class="ic" aria-hidden="true"><use href="#i-gacha"/></svg><b id="hdrPackCount">0/10</b></span>
+  <span id="hdrPacks" class="chip-info" hidden data-tip="Free packs"><svg class="ic" aria-hidden="true"><use href="#i-gacha"/></svg><b id="hdrPackCount">0/10</b></span>
   <button id="hdrProfile" class="profile-chip" type="button" data-p="profile" aria-label="Open profile"><span id="hdrAvatar" class="avatar" aria-hidden="true">?</span><span id="hdrName" class="profile-name">Sign in</span></button>
  </div>
 </header>
@@ -80,6 +80,7 @@
     <div id="packMeter" class="meter" role="img" aria-label="Packs"></div>
     <div id="packStatus" class="pack-status">Sign in to view packs.</div>
     <div id="packTimer" class="pack-timer" aria-live="off"></div>
+    <div id="packInventory" class="pack-inv" hidden></div>
     <div class="stage-actions">
      <button id="openBtn" class="big" type="button" disabled>Open Pack</button>
      <div class="bulk-row"><button id="openFive" type="button" disabled>Open ×5</button><button id="openAll" type="button" disabled>Open all</button></div>
@@ -171,8 +172,10 @@
   <div id="authSignedOut"><div class="form-row"><label>Email <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label></div><div class="bar"><button id="signInBtn" class="primary" type="button">Log in</button><button id="signUpBtn" type="button">Create account</button></div></div>
   <div id="authSignedIn" hidden><div class="bar"><button id="viewMyProfile" type="button" class="ghost" hidden>View public profile</button><button id="signOutBtn" type="button">Log out</button></div></div>
   <p id="accountUsernameRow" hidden>Username: <b id="accountUsername"></b></p>
+  <p id="refPending" class="note ref-pending" hidden></p>
   <p id="authStatus" class="note" aria-live="polite">Not connected. Local saving is active.</p>
  </div>
+ <div id="referralPanel" class="panel referral" hidden><h3>Invite friends</h3><div id="refBody"></div></div>
  <div class="panel"><h3>Statistics</h3><div id="stats" class="stats"></div></div>
  <div class="panel"><h3>Cards by rarity</h3><div id="profRarities" class="rar-grid"></div><p class="note">Progress is stored in your account. Contact the project owner if an account reset is needed.</p></div>
 </section>
@@ -183,7 +186,7 @@
  <div id="shopBody">
   <div class="panel balance-panel" id="shopBalancePanel"><img src="assets/shop/star.svg" alt="" width="44" height="44" class="star-ic big"><div class="bal-main"><span class="note">Star balance</span><b id="shopBalance" class="bal-num">–</b></div><div class="bal-actions"><button type="button" class="ghost" id="shopSellGo"><img src="assets/shop/card-sell.svg" alt="" width="20" height="20">Sell cards</button></div></div>
   <div class="shop-jump" role="navigation" aria-label="Shop sections"><button type="button" data-jump="shopPacksSec"><img src="assets/shop/pack-shop.svg" alt="" width="20" height="20">Pack Shop</button><button type="button" data-jump="shopMarketSec"><img src="assets/shop/petal-market.svg" alt="" width="20" height="20">Petal Market</button></div>
-  <section id="shopPacksSec" class="panel" aria-labelledby="shopPacksH"><div class="panel-head"><h3 id="shopPacksH"><img src="assets/shop/pack-shop.svg" alt="" width="24" height="24">Pack Shop</h3><span id="shopCap" class="chip-info"></span></div><p class="note">Five cards per pack. Packs you buy sit with your free packs; you can hold 10 unopened packs in total.</p><div id="packShop" class="pack-shop"></div></section>
+  <section id="shopPacksSec" class="panel" aria-labelledby="shopPacksH"><div class="panel-head"><h3 id="shopPacksH"><img src="assets/shop/pack-shop.svg" alt="" width="24" height="24">Pack Shop</h3><span id="shopCap" class="chip-info"></span></div><p class="note">Five cards per pack. Packs you buy are stored separately from your free packs, with no storage limit. Buy up to 1,000 per purchase.</p><div id="packShop" class="pack-shop"></div></section>
   <section id="shopMarketSec" class="panel" aria-labelledby="shopMarketH"><div class="panel-head"><h3 id="shopMarketH"><img src="assets/shop/petal-market.svg" alt="" width="24" height="24">Rotating Petal Market</h3><span class="chip-info" id="marketClock" title="Next global rotation (00:00 UTC)"></span></div><div id="marketLockBar" class="lock-bar"></div><div id="marketGrid" class="market-grid"></div></section>
   <div class="panel supply"><div class="panel-head"><h3>Free pack supply</h3></div><div class="supply-body"><div class="supply-num"><b id="shopPacks">–</b><span>free packs ready</span></div><div class="supply-meta"><div id="shopTimer" class="pack-timer"></div><ul class="plain" id="shopRules"></ul></div></div><button type="button" class="primary" data-p="gacha">Go to Gacha</button></div>
  </div>
@@ -224,5 +227,5 @@
 <div id="moreMenu" class="more-menu" hidden role="menu"><button type="button" role="menuitem" data-p="profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg>Profile</button><button type="button" role="menuitem" data-p="shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>Shop</button><button type="button" role="menuitem" data-p="trivia"><svg class="ic" aria-hidden="true"><use href="#i-trivia"/></svg>Trivia</button><button type="button" role="menuitem" data-p="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button></div>
 </div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="data/petals.js"></script><script src="js/config.js"></script><script src="js/scoring.js"></script><script src="js/gacha.js"></script><script src="js/crafting.js"></script><script src="js/storage.js"></script><script src="js/settings.js"></script><script src="js/audio.js"></script><script src="js/kit.js"></script><script src="js/economy.js"></script><script src="js/cloud.js"></script><script src="js/ui.js"></script><script src="js/shop-ui.js"></script><script src="js/trivia.js"></script><script src="js/trivia-ui.js"></script><script src="js/craft-ui.js"></script><script src="js/social-ui.js"></script><script src="js/trading.js"></script><script src="js/trade-ui.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="data/petals.js"></script><script src="js/config.js"></script><script src="js/scoring.js"></script><script src="js/gacha.js"></script><script src="js/crafting.js"></script><script src="js/storage.js"></script><script src="js/settings.js"></script><script src="js/audio.js"></script><script src="js/kit.js"></script><script src="js/economy.js"></script><script src="js/referral.js"></script><script src="js/cloud.js"></script><script src="js/ui.js"></script><script src="js/shop-ui.js"></script><script src="js/referral-ui.js"></script><script src="js/trivia.js"></script><script src="js/trivia-ui.js"></script><script src="js/craft-ui.js"></script><script src="js/social-ui.js"></script><script src="js/trading.js"></script><script src="js/trade-ui.js"></script>
 </body></html>
