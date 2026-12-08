@@ -51,8 +51,8 @@ function render(){
 }
 
 // ---------------- Pack Shop ----------------
-function ownedPacks(){return UIKit.ownedPackTotal()}
-function renderCap(){var c=$("shopCap");if(c)c.textContent="Unopened packs: "+ownedPacks()+" / "+C.packSettings.maximum}
+// Pass 2.0: purchased packs are their own inventory with NO capacity limit (1-1,000 per purchase). They never use the free-pack n/10.
+function renderCap(){var c=$("shopCap");if(c)c.textContent="Purchased packs owned: "+fmt(UIKit.purchasedPackTotal())}
 function stepper(get,set,min,max,label){
  var wrap=el("div","stepper"),minus=el("button","icon-btn","−"),plus=el("button","icon-btn","+"),inp=el("input");
  minus.type=plus.type="button";minus.setAttribute("aria-label","Decrease "+label);plus.setAttribute("aria-label","Increase "+label);
@@ -71,8 +71,8 @@ function renderPacks(){
  var box=$("packShop");if(!box)return;box.innerHTML="";
  var bal=S.balance,known=bal!==null;
  ["standard","rare","legendary","ultra"].forEach(function(type){
-  var P=E.packs[type],room=Economy.packRoom(ownedPacks(),C.packSettings.maximum),max=Math.min(E.maxPacksPerPurchase,Math.max(room,0));
-  var q=Math.min(Math.max(1,S.qty.pack[type]||1),Math.max(1,max));S.qty.pack[type]=q;
+  var P=E.packs[type],max=E.maxPacksPerPurchase;
+  var q=Economy.clampQuantity(S.qty.pack[type]||1,max);S.qty.pack[type]=q;
   var top=Object.keys(P.oddsBp),lo=top[0],hi=top[top.length-1];
   var d=el("article","pack-offer pt-"+type);d.setAttribute("aria-label",P.name);
   var art=el("div","po-art");art.appendChild(img("assets/pack.svg",72,"pack-img"));d.appendChild(art);
@@ -81,19 +81,19 @@ function renderPacks(){
   info.appendChild(el("div","note",lo+" → "+hi+" · 5 cards"));
   var odds=el("button","ghost small","Odds");odds.type="button";odds.onclick=function(){packOddsModal(type)};info.appendChild(odds);d.appendChild(info);
   var buy=el("div","po-buy"),total=el("div","po-total"),msg=el("div","note po-msg"),go=el("button","primary","Buy");go.type="button";
-  var st=stepper(function(){return S.qty.pack[type]},function(v){S.qty.pack[type]=v;upd()},1,function(){return Math.max(1,Math.min(E.maxPacksPerPurchase,Economy.packRoom(ownedPacks(),C.packSettings.maximum)))},P.name);
+  var st=stepper(function(){return S.qty.pack[type]},function(v){S.qty.pack[type]=v;upd()},1,function(){return E.maxPacksPerPurchase},P.name);
+  var maxBtn=el("button","ghost small","Max");maxBtn.type="button";maxBtn.setAttribute("aria-label","Set "+P.name+" quantity to the most you can afford (up to "+fmt(max)+")");
+  maxBtn.onclick=function(){if(!known)return;S.qty.pack[type]=Economy.clampQuantity(Economy.maxAffordable(S.balance,P.price),max);upd()};
   function upd(){
-   var qq=S.qty.pack[type],cost=P.price*qq,room2=Economy.packRoom(ownedPacks(),C.packSettings.maximum),short=known?Economy.shortfall(S.balance,cost):0;
-   total.innerHTML="Total "+STAR+"<b>"+fmt(cost)+"</b>";st.sync();
+   var qq=S.qty.pack[type],cost=P.price*qq,short=known?Economy.shortfall(S.balance,cost):0;
+   total.innerHTML="Total "+STAR+"<b>"+fmt(cost)+"</b>";st.sync();maxBtn.disabled=!known||Economy.maxAffordable(S.balance,P.price)<1;
    msg.className="note po-msg";
    if(!known){msg.textContent="Loading balance…";go.disabled=true}
-   else if(room2<1){msg.textContent="Pack storage is full (10 / 10). Open a pack first.";go.disabled=true}
-   else if(qq>room2){msg.textContent="You can hold "+plural(room2,"more pack")+".";go.disabled=true}
    else if(short>0){msg.textContent="Need "+fmt(short)+" more ★";msg.classList.add("bad");go.disabled=true}
    else{msg.textContent="";go.disabled=false}
   }
   go.onclick=function(){buyPack(type)};
-  buy.appendChild(st);buy.appendChild(total);buy.appendChild(go);buy.appendChild(msg);d.appendChild(buy);box.appendChild(d);upd();
+  buy.appendChild(st);buy.appendChild(maxBtn);buy.appendChild(total);buy.appendChild(go);buy.appendChild(msg);d.appendChild(buy);box.appendChild(d);upd();
  });
 }
 
@@ -113,7 +113,7 @@ function confirmDialog(o){
    if(working)return;working=true;ok.disabled=no.disabled=true;ok.textContent="Working…";warn.textContent="";warn.classList.remove("bad");
    try{await o.run();done=true;m.close(true);res(true)}
    catch(e){working=false;ok.disabled=no.disabled=false;ok.textContent=o.confirmLabel||"Confirm";var msg=(e&&e.message)||"Something went wrong.";warn.textContent=msg;warn.classList.add("bad");
-    if(e&&(e.code==="OFFER_CHANGED"||e.code==="PRICE_CHANGED"||e.code==="INSUFFICIENT_STARS"||e.code==="PACK_LIMIT"))load({quiet:true}).then(function(){if(!m.closed)m.close(false)})}
+    if(e&&(e.code==="OFFER_CHANGED"||e.code==="PRICE_CHANGED"||e.code==="INSUFFICIENT_STARS"))load({quiet:true}).then(function(){if(!m.closed)m.close(false)})}
   };
  });
 }
@@ -123,10 +123,10 @@ function errToast(e){K.toast((e&&e.message)||"Something went wrong.","error")}
 async function buyPack(type){
  var P=E.packs[type],qty=S.qty.pack[type]||1,cost=P.price*qty,bal=S.balance;if(bal===null)return;
  var short=Economy.shortfall(bal,cost);
- var ok=await confirmDialog({title:"Confirm pack purchase",confirmLabel:"Buy "+plural(qty,"pack"),blocked:short>0?"You need "+fmt(short)+" more ★ for this purchase.":null,
+ var ok=await confirmDialog({title:"Confirm pack purchase",confirmLabel:"Buy "+fmt(qty)+" pack"+(qty===1?"":"s"),blocked:short>0?"You need "+fmt(short)+" more ★ for this purchase.":null,
   head:(function(){var h=el("div","confirm-head pt-"+type);h.appendChild(img("assets/pack.svg",56,"pack-img"));var t=el("div");t.appendChild(el("b","",P.name));t.appendChild(el("span","note","5 cards per pack"));h.appendChild(t);return h})(),
-  rows:[["Pack",P.name],["Quantity","×"+qty],["Total cost",STAR+" <b>"+fmt(cost)+"</b>"],["Current balance",STAR+" "+fmt(bal)],["Balance after",STAR+" "+fmt(Math.max(0,bal-cost)),short>0?"bad":"strong"]],
-  run:async function(){var r=await Cloud.buyPacks(type,qty);afterPurchase(r);UIKit.applyPacks(r);K.toast("Bought "+plural(qty,P.name)+" for "+starsText(cost)+".","success");Sfx.play("done");load({quiet:true})}});
+  rows:[["Pack",P.name],["Quantity","×"+fmt(qty)],["Stored as","Purchased packs (no storage limit)"],["Total cost",STAR+" <b>"+fmt(cost)+"</b>"],["Current balance",STAR+" "+fmt(bal)],["Balance after",STAR+" "+fmt(Math.max(0,bal-cost)),short>0?"bad":"strong"]],
+  run:async function(){var r=await Cloud.buyPacks(type,qty);afterPurchase(r);UIKit.applyPacks(r);K.toast("Bought "+fmt(qty)+" × "+P.name+" for "+starsText(cost)+".","success");Sfx.play("done");load({quiet:true})}});
  if(ok)renderCap();
 }
 

@@ -15,8 +15,17 @@ function rollBp(table,n){for(var k in table){if(n<table[k])return k;n-=table[k]}
 function rollDiscount(n){var acc=0;for(var i=0;i<E.discountTiersBp.length;i++){acc+=E.discountTiersBp[i].bp;if(n<acc)return E.discountTiersBp[i].pct}throw new Error("discount tiers do not total 10000")}
 // Stars still needed for a purchase (0 when affordable).
 function shortfall(balance,total){return Math.max(0,total-balance)}
-// How many more packs may be bought given everything unopened (free + purchased).
-function packRoom(owned,max){return Math.max(0,(max===undefined?10:max)-owned)}
+// Pass 2.0: regenerating FREE packs only. Capacity is always `cap` (10); bonus and purchased packs never enter this calculation.
+// Server rule: at the cap no timer runs; below it, +1 pack per full interval since pack_updated_at. Mirrors _shop_materialize_packs.
+function regenSupply(stored,updatedAtMs,nowMs,cap,intervalMs){
+ cap=cap===undefined?10:cap;intervalMs=intervalMs||600000;var p=Math.max(0,Math.floor(Number(stored)||0));
+ if(p>=cap||updatedAtMs===null||updatedAtMs===undefined||!Number.isFinite(updatedAtMs))return{packs:p,full:p>=cap,nextMs:0,stored:p,max:cap};
+ var elapsed=Math.max(0,nowMs-updatedAtMs),n=Math.floor(elapsed/intervalMs),np=Math.min(cap,p+n);
+ if(np>=cap)return{packs:cap,full:true,nextMs:0,stored:p,max:cap};
+ return{packs:np,full:false,nextMs:intervalMs-(elapsed%intervalMs),stored:p,max:cap}}
+// Pack-shop quantity: a whole number in [1, max] (max = E.maxPacksPerPurchase per transaction; NOT an inventory limit).
+function clampQuantity(v,max){v=Math.floor(Number(v));max=max||1000;if(!Number.isFinite(v)||v<1)return 1;return Math.min(v,max)}
+function bonusTotal(b){b=b||{};return(b.free||0)+(b.standard||0)}
 function maxAffordable(balance,unit){return unit>0?Math.floor(balance/unit):0}
 // Seconds-resolution countdown to the next 00:00 UTC.
 function nextRotationMs(nowMs){var d=new Date(nowMs);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)-nowMs}
@@ -31,5 +40,5 @@ function buildRotation(catalog,rng){
    var pick=pool.splice(Math.floor(rng()*pool.length),1)[0],pct=rollDiscount(Math.floor(rng()*10000)),base=E.marketBasePrices[rar];
    out.push({slot:++slot,petal_id:pick.id,rarity:rar,base_price:base,discount_pct:pct,final_price:discountedPrice(base,pct)})}});
  return out}
-var API={stars:stars,sellValue:sellValue,isSellable:isSellable,discountedPrice:discountedPrice,bpTotal:bpTotal,rollBp:rollBp,rollDiscount:rollDiscount,shortfall:shortfall,packRoom:packRoom,maxAffordable:maxAffordable,nextRotationMs:nextRotationMs,clock:clock,buildRotation:buildRotation};
+var API={stars:stars,sellValue:sellValue,isSellable:isSellable,discountedPrice:discountedPrice,bpTotal:bpTotal,rollBp:rollBp,rollDiscount:rollDiscount,shortfall:shortfall,regenSupply:regenSupply,clampQuantity:clampQuantity,bonusTotal:bonusTotal,maxAffordable:maxAffordable,nextRotationMs:nextRotationMs,clock:clock,buildRotation:buildRotation};
 if(typeof module!=="undefined")module.exports=API;else r.Economy=API;})(this);

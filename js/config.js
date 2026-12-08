@@ -1,11 +1,13 @@
 (function(r){var C={
- version:"1.8",
+ version:"2.0",
  rarities:["Common","Unusual","Rare","Epic","Legendary","Mythic","Ultra","Super","Eternal","Unique"],
  rarityOdds:{Common:50,Unusual:25,Rare:13,Epic:6.5,Legendary:3,Mythic:1.4,Ultra:0.7,Super:0.3,Eternal:0.1},
  finishes:["Normal","Holographic","Golden"],
  finishOdds:{Normal:99.2,Holographic:0.6,Golden:0.2},
  pullsPerOpening:5,
  packSettings:{starting:5,maximum:10,regenerationMinutes:10},
+ // Pass 2.0 referrals (DISPLAY ONLY: the database decides codes, attribution, progress and rewards).
+ referral:{baseUrl:"https://hyperdestruct0r.github.io/florr-gacha/",requiredOpenings:10,friendRewardPacks:1,inviterRewardPacks:5},
  pullHistoryLimit:50,
  storageKey:"florr-gacha-v2",
  legacyStorageKey:"florr-gacha-v1",
@@ -41,7 +43,7 @@
    legendary:{name:"Legendary Pack",price:4140,oddsBp:{Legendary:6000,Mythic:2500,Ultra:1300,Super:150,Eternal:50}},
    ultra:{name:"Ultra Pack",price:30060,oddsBp:{Ultra:8000,Super:1500,Eternal:500}}},
   packFinishBp:{Normal:9850,Holographic:100,Golden:50},
-  maxPacksPerPurchase:10,maxSellPerRequest:1000,historyLimit:15},
+  maxPacksPerPurchase:1000,maxSellPerRequest:1000,historyLimit:15},
  trivia:{
   // DISPLAY ONLY. Cooldown, daily limit, rewards, cap policy and all rules live in the database (trivia_config / trivia_reward_config)
   // and arrive with every state response; nothing below is a rule or a reward amount.

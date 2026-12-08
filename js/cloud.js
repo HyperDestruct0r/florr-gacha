@@ -3,11 +3,15 @@
  function configured(){return !!(cfg&&cfg.url&&cfg.publishableKey&&cfg.url.indexOf("YOUR_")!==0&&cfg.publishableKey.indexOf("YOUR_")!==0&&r.supabase&&r.supabase.createClient)}
  function init(){if(!client&&configured()){client=r.supabase.createClient(cfg.url,cfg.publishableKey);client.auth.onAuthStateChange(function(_event,session){authCallbacks.forEach(function(fn){fn(session)})})}}
  function need(){init();if(!client)throw new Error("Supabase is not configured. Add your Project URL and publishable key in js/config.js.")}
- async function signUp(email,password){need();if(!email||!password)throw new Error("Enter an email and password.");if(password.length<6)throw new Error("Password must be at least 6 characters.");var x=await client.auth.signUp({email:email,password:password});if(x.error)throw x.error;return{needsEmail:!x.data.session}}
- async function signIn(email,password){need();var x=await client.auth.signInWithPassword({email:email,password:password});if(x.error)throw x.error;return x.data}
+ async function signUp(email,password){need();if(!email||!password)throw new Error("Enter an email and password.");if(password.length<6)throw new Error("Password must be at least 6 characters.");var opts={email:email,password:password},ref=r.Referral&&r.Referral.pending();
+  // The code is only a CLAIM stored in the new user's metadata; the signup trigger validates it server-side and ignores anything invalid.
+  if(ref)opts.options={data:{referral_code:ref}};
+  var x=await client.auth.signUp(opts);if(x.error)throw x.error;if(r.Referral)r.Referral.clear();return{needsEmail:!x.data.session}}
+ async function signIn(email,password){need();var x=await client.auth.signInWithPassword({email:email,password:password});if(x.error)throw x.error;if(r.Referral)r.Referral.clear();return x.data}   // existing accounts are never attributed: a pending code is dropped
  async function signOut(){need();var x=await client.auth.signOut();if(x.error)throw x.error}
  async function getSession(){need();var x=await client.auth.getSession();if(x.error)throw x.error;return x.data.session}
- var PROFILE_COLS="packs,pack_updated_at,total_pulls,openings,packs_standard,packs_rare,packs_legendary,packs_ultra";
+ var PROFILE_COLS="packs,pack_updated_at,total_pulls,openings,packs_standard,packs_rare,packs_legendary,packs_ultra,packs_bonus_free,packs_bonus_standard";
+ function bonusPacksOf(p){p=p||{};return{free:p.packs_bonus_free||0,standard:p.packs_bonus_standard||0}}
  function shopPacksOf(p){p=p||{};return{standard:p.packs_standard||0,rare:p.packs_rare||0,legendary:p.packs_legendary||0,ultra:p.packs_ultra||0}}
  async function load(){need();var session=await getSession();if(!session)return null;var uid=session.user.id;
   // Load every card in stable pages. Supabase/PostgREST caps each response
@@ -22,14 +26,16 @@
   }
   var profileResult=await client.from("player_profiles").select(PROFILE_COLS).eq("user_id",uid).maybeSingle();
   // Backends that have not run the Pass 1.8 migration yet lack the shop columns: fall back to the original columns.
+  // Pass 2.0 columns missing (migration not run yet): fall back to the Pass 1.8 columns, then to the original ones.
+  if(profileResult.error)profileResult=await client.from("player_profiles").select("packs,pack_updated_at,total_pulls,openings,packs_standard,packs_rare,packs_legendary,packs_ultra").eq("user_id",uid).maybeSingle();
   if(profileResult.error)profileResult=await client.from("player_profiles").select("packs,pack_updated_at,total_pulls,openings").eq("user_id",uid).maybeSingle();
   var historyResult=await client.from("pull_history").select("id,opening_id,petal_id,rarity,finish,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(50);
   var warnings=[];if(profileResult.error)warnings.push("profile: "+profileResult.error.message);if(historyResult.error)warnings.push("history: "+historyResult.error.message);
-  var profile=profileResult.data||{},history=historyResult.error?[]:(historyResult.data||[]),state={inventory:{},stats:{totalPulls:profile.total_pulls||0,openings:profile.openings||0},order:0,packs:profile.packs,packUpdatedAt:profile.pack_updated_at,shopPacks:shopPacksOf(profile),pullHistory:history,cards:rows.map(function(row){return{id:row.id,petalId:row.petal_id,rarity:row.rarity,finish:row.finish}}),loadedCardCount:rows.length,loadWarnings:warnings};
+  var profile=profileResult.data||{},history=historyResult.error?[]:(historyResult.data||[]),state={inventory:{},stats:{totalPulls:profile.total_pulls||0,openings:profile.openings||0},order:0,packs:profile.packs,packUpdatedAt:profile.pack_updated_at,shopPacks:shopPacksOf(profile),bonusPacks:bonusPacksOf(profile),pullHistory:history,cards:rows.map(function(row){return{id:row.id,petalId:row.petal_id,rarity:row.rarity,finish:row.finish}}),loadedCardCount:rows.length,loadWarnings:warnings};
   rows.forEach(function(row){var k=row.petal_id+"|"+row.rarity+"|"+row.finish,e=state.inventory[k];if(e)e.qty++;else state.inventory[k]={petalId:row.petal_id,rarity:row.rarity,finish:row.finish,qty:1,first:++state.order}});return state;
  }
  // Read-only: this player's own pack count, used only to re-sync the displayed timer with the server.
- async function loadPackStatus(){need();var session=await getSession();if(!session)return null;var x=await client.from("player_profiles").select("packs,pack_updated_at,packs_standard,packs_rare,packs_legendary,packs_ultra").eq("user_id",session.user.id).maybeSingle();if(x.error)x=await client.from("player_profiles").select("packs,pack_updated_at").eq("user_id",session.user.id).maybeSingle();if(x.error)throw new Error("Could not refresh pack status: "+x.error.message);return x.data?{packs:x.data.packs,packUpdatedAt:x.data.pack_updated_at,shopPacks:shopPacksOf(x.data)}:null}
+ async function loadPackStatus(){need();var session=await getSession();if(!session)return null;var x=await client.from("player_profiles").select("packs,pack_updated_at,packs_standard,packs_rare,packs_legendary,packs_ultra,packs_bonus_free,packs_bonus_standard").eq("user_id",session.user.id).maybeSingle();if(x.error)x=await client.from("player_profiles").select("packs,pack_updated_at,packs_standard,packs_rare,packs_legendary,packs_ultra").eq("user_id",session.user.id).maybeSingle();if(x.error)x=await client.from("player_profiles").select("packs,pack_updated_at").eq("user_id",session.user.id).maybeSingle();if(x.error)throw new Error("Could not refresh pack status: "+x.error.message);return x.data?{packs:x.data.packs,packUpdatedAt:x.data.pack_updated_at,shopPacks:shopPacksOf(x.data),bonusPacks:bonusPacksOf(x.data)}:null}
  async function openPack(packType){
   need();var session=await getSession();if(!session)throw new Error("Sign in to open packs.");
   var kind=packType&&packType!=="free"?packType:"free",pendingKey="florr.pendingPackOpeningRequestId:"+session.user.id+(kind==="free"?"":":"+kind),memKey=session.user.id+":"+kind,requestId=null;
@@ -68,6 +74,7 @@
   if(x.error)throw friendly(x.error);
   return x.data}
  async function shopState(){return await rpc("shop_get_state")}
+ async function referralState(){return await rpc("referral_get_state")}
  async function sellCards(cardIds){var ids=cardIds.slice().sort();return await shopMutate("sell",ids.join(","),"shop_sell_cards",function(id){return{p_card_ids:ids,p_request_id:id}})}
  async function buyPacks(packType,quantity){return await shopMutate("packs",packType+"|"+quantity,"shop_buy_packs",function(id){return{p_pack_type:packType,p_quantity:quantity,p_request_id:id}})}
  async function buyPetal(rotationId,slot,quantity,expectedUnitPrice){return await shopMutate("petal",rotationId+"|"+slot+"|"+quantity,"shop_buy_petal",function(id){return{p_rotation_id:rotationId,p_slot:slot,p_quantity:quantity,p_request_id:id,p_expected_unit_price:expectedUnitPrice}})}
@@ -104,5 +111,5 @@
  async function triviaClaim(attemptId,choice){return await rpc("trivia_claim_reward",{p_attempt_id:attemptId,p_choice:choice})}
  async function triviaHistory(limit,cursor){return await rpc("trivia_get_history",{p_limit:limit,p_before_at:cursor?cursor.answered_at:null,p_before_id:cursor?cursor.id:null})}
  async function triviaReport(questionId,category,details,attemptId){return await rpc("trivia_report_question",{p_question_id:questionId,p_category:category,p_details:details||null,p_attempt_id:attemptId||null})}
- r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,loadPackStatus:loadPackStatus,openPack:openPack,shopState:shopState,sellCards:sellCards,buyPacks:buyPacks,buyPetal:buyPetal,lockMarket:lockMarket,unlockMarket:unlockMarket,triviaState:triviaState,triviaRequest:triviaRequest,triviaAnswer:triviaAnswer,triviaClaim:triviaClaim,triviaHistory:triviaHistory,triviaReport:triviaReport,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers,tradeList:tradeList,tradeGet:tradeGet,tradeCreate:tradeCreate,tradeLookupCollection:tradeLookupCollection,tradeAccept:tradeAccept,tradeDecline:tradeDecline,tradeCancel:tradeCancel,tradeHistory:tradeHistory,tradeNotifications:tradeNotifications,tradeMarkRead:tradeMarkRead};
+ r.Cloud={isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,loadPackStatus:loadPackStatus,openPack:openPack,shopState:shopState,referralState:referralState,sellCards:sellCards,buyPacks:buyPacks,buyPetal:buyPetal,lockMarket:lockMarket,unlockMarket:unlockMarket,triviaState:triviaState,triviaRequest:triviaRequest,triviaAnswer:triviaAnswer,triviaClaim:triviaClaim,triviaHistory:triviaHistory,triviaReport:triviaReport,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers,tradeList:tradeList,tradeGet:tradeGet,tradeCreate:tradeCreate,tradeLookupCollection:tradeLookupCollection,tradeAccept:tradeAccept,tradeDecline:tradeDecline,tradeCancel:tradeCancel,tradeHistory:tradeHistory,tradeNotifications:tradeNotifications,tradeMarkRead:tradeMarkRead};
 })(window);

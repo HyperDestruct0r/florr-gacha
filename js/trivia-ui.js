@@ -79,7 +79,7 @@ function dashboard(){
  grid.appendChild(stat("Stars earned",fmt(st.stars_earned||0)+" ★"));
  grid.appendChild(stat("Packs earned",fmt(st.packs_earned||0)));
  p.appendChild(grid);
- p.appendChild(el("p","note triv-rules","One attempt per question. Pick a reward when you answer correctly — Stars or an unopened pack."));
+ p.appendChild(el("p","note triv-rules","One attempt per question. Pick a reward when you answer correctly — Stars or a Bonus Pack (separate from your free pack timer)."));
  return p;
 }
 
@@ -137,14 +137,13 @@ function rewardChoice(a,offer){
  st.appendChild(el("b","",fmt(offer.stars)+" ★"));st.appendChild(el("span","note","Stars"));
  st.onclick=function(){claim(a,"stars",fmt(offer.stars)+" Stars")};row.appendChild(st);
  // Pack
- var pk=el("button","triv-reward pack");pk.type="button";pk.id="trivClaimPack";pk.disabled=S.busy||!offer.pack_available;
+ var pk=el("button","triv-reward pack");pk.type="button";pk.id="trivClaimPack";pk.disabled=S.busy;   // Pass 2.0: bonus packs are unlimited, so the pack reward is always available
  var pi=el("img");pi.src="assets/shop/pack-shop.svg";pi.alt="";pi.width=34;pi.height=34;pk.appendChild(pi);
- var label=offer.pack_converts_to_stars?fmt(offer.pack_overflow_stars)+" ★":T.packLabel(offer.pack_type,offer.pack_count);
+ var label=T.packLabel(offer.pack_type,offer.pack_count);
  pk.appendChild(el("b","",label));
- pk.appendChild(el("span","note",offer.pack_converts_to_stars?"Pack — converted to Stars (your pack inventory is full)":(offer.pack_available?"Unopened pack":"Pack unavailable")));
- pk.onclick=function(){claim(a,"pack",offer.pack_converts_to_stars?fmt(offer.pack_overflow_stars)+" Stars (pack converted because your pack inventory is full)":T.packLabel(offer.pack_type,offer.pack_count))};
+ pk.appendChild(el("span","note","Bonus pack — added to your Bonus Packs"));
+ pk.onclick=function(){claim(a,"pack",T.packLabel(offer.pack_type,offer.pack_count)+" (Bonus Pack)")};
  row.appendChild(pk);box.appendChild(row);
- if(!offer.pack_available)box.appendChild(el("p","note warn","You already hold the maximum number of unopened packs, so the pack reward is unavailable right now. Choose Stars, or open some packs first."));
  return box;
 }
 
@@ -234,11 +233,11 @@ async function claim(a,choice,label){
   var r=await Cloud.triviaClaim(a.attempt_id,choice);
   S.claim=r;S.stage="claimed";S.data.pending_reward=null;S.data.stats=r.stats;S.data.blocked_reason="COOLDOWN";
   if(window.ShopUI&&typeof r.balance==="number")ShopUI.setBalance(r.balance);
-  if(window.UIKit&&UIKit.applyPacks)UIKit.applyPacks({packs:r.packs_free,pack_updated_at:r.pack_updated_at,shop_packs:r.shop_packs});
+  if(window.UIKit&&UIKit.applyPacks)UIKit.applyPacks({packs:r.packs_free,pack_updated_at:r.pack_updated_at,shop_packs:r.shop_packs,bonus_packs:r.bonus_packs});
   S.busy=false;render();K.toast("Reward claimed.","success");
  }catch(e){
   S.busy=false;K.toast(e.message||"Could not claim the reward.","error");
-  if(e.code==="PACK_CAP_REACHED"||e.code==="REWARD_ALREADY_CLAIMED"){await load({quiet:true});if(S.data&&S.data.pending_reward)S.result={attempt:S.data.pending_reward.attempt,reward_offer:S.data.pending_reward.reward_offer};render()}else render();
+  if(e.code==="REWARD_ALREADY_CLAIMED"){await load({quiet:true});if(S.data&&S.data.pending_reward)S.result={attempt:S.data.pending_reward.attempt,reward_offer:S.data.pending_reward.reward_offer};render()}else render();
  }
 }
 function done(){S.stage="idle";S.result=null;S.claim=null;S.history.loaded=false;load({quiet:true})}

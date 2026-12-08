@@ -34,7 +34,7 @@ function show(p){
  var g=GROUP[p];
  document.querySelectorAll("#nav button,#bottomNav button[data-g]").forEach(function(b){var on=b.dataset.g===g||(b.id==="moreBtn"&&(g==="profile"||g==="shop"||g==="trivia"||g==="settings"));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  closeMore();buildTabs();
- if(p!=="inventory"&&sellMode){sellMode=false;var st=$("sellToggle");if(st){st.setAttribute("aria-pressed","false");st.classList.remove("on")}$("sellBar").hidden=true}if(p==="inventory"){invLimit=PAGE_STEP;inv()}if(p==="book")book();if(p==="profile")prof();if(p==="history")renderHistory();if(p==="shop")renderShop();if(p==="trivia"&&window.TriviaUI)TriviaUI.onShow();
+ if(p!=="inventory"&&sellMode){sellMode=false;var st=$("sellToggle");if(st){st.setAttribute("aria-pressed","false");st.classList.remove("on")}$("sellBar").hidden=true}if(p==="inventory"){invLimit=PAGE_STEP;inv()}if(p==="book")book();if(p==="profile"){prof();if(window.ReferralUI)ReferralUI.onShow()}if(p==="history")renderHistory();if(p==="shop")renderShop();if(p==="trivia"&&window.TriviaUI)TriviaUI.onShow();
  if(p==="craft"&&window.CraftUI)CraftUI.onShow();if(p==="trade"&&window.TradeUI)TradeUI.onShow();if(p==="leaderboard"&&window.SocialUI)SocialUI.onShowLeaderboard();
  window.scrollTo(0,0);
 }
@@ -54,61 +54,77 @@ function setIdentity(name,email){
  $("viewMyProfile").hidden=!identity.name;
 }
 
-// ---------------- pack supply (display of the server's rule; server remains authoritative) ----------------
-// Server rule (commit_pack_opening): at the cap no timer runs; below it, +1 pack per full interval since pack_updated_at.
-// Pass 1.8: purchased packs share the 10-pack limit, so the free-pack cap is 10 minus purchased packs held (identical to before when none are held).
-var PACK_KEYS=["free","standard","rare","legendary","ultra"],PACK_LABEL={free:"Free",standard:"Standard",rare:"Rare",legendary:"Legendary",ultra:"Ultra"},selPack="free",packSig="";
+// ---------------- pack supply (display of the server's rules; the server remains authoritative) ----------------
+// Pass 2.0: three INDEPENDENT inventories.
+//  - Regenerating FREE packs: n / PS.maximum (10), +1 per full interval since pack_updated_at; the timer pauses at the cap.
+//  - BONUS packs (free, standard): unlimited, never regenerate, never count toward the 10.
+//  - PURCHASED packs (standard, rare, legendary, ultra): unlimited, never count toward the 10.
+// Opening a pack type uses that type's bonus balance first, then its ordinary balance (the server decides; this is display only).
+var PACK_KEYS=["free","standard","rare","legendary","ultra"],PACK_LABEL={free:"Free",standard:"Standard",rare:"Rare",legendary:"Legendary",ultra:"Ultra"},selPack="free",packSig="",invSig="";
 function shopTotal(){var sp=state.shopPacks||{};return(sp.standard||0)+(sp.rare||0)+(sp.legendary||0)+(sp.ultra||0)}
-function supply(){
- var p=state.packs;if(p===undefined||p===null)return null;var max=Math.max(0,PS.maximum-shopTotal());
- if(p>=max||!state.packUpdatedAt)return{packs:p,full:p>=max,nextMs:0,stored:p,max:max};
- var elapsed=Math.max(0,Date.now()-new Date(state.packUpdatedAt).getTime()),n=Math.floor(elapsed/REGEN_MS),np=Math.min(max,p+n);
- if(np>=max)return{packs:max,full:true,nextMs:0,stored:p,max:max};
- return{packs:np,full:false,nextMs:REGEN_MS-(elapsed%REGEN_MS),stored:p,max:max};
-}
-function packCount(type){var s=supply();if(type==="free")return s?s.packs:0;return(state.shopPacks&&state.shopPacks[type])||0}
-function totalUnopened(){var s=supply();return(s?s.packs:0)+shopTotal()}
+function bonusOf(type){var b=state.bonusPacks||{};return b[type]||0}
+function bonusTotal(){return Economy.bonusTotal(state.bonusPacks)}
+function supply(){var p=state.packs;if(p===undefined||p===null)return null;return Economy.regenSupply(p,state.packUpdatedAt?new Date(state.packUpdatedAt).getTime():null,Date.now(),PS.maximum,REGEN_MS)}
+// ordinary balance of a type: regenerating (free) or purchased
+function ordinaryCount(type){var s=supply();if(type==="free")return s?s.packs:0;return(state.shopPacks&&state.shopPacks[type])||0}
+// packs that can be opened as this type = its bonus balance + its ordinary balance
+function packCount(type){return ordinaryCount(type)+bonusOf(type)}
+function otherPacks(){return bonusTotal()+shopTotal()}
+function totalUnopened(){var s=supply();return(s?s.packs:0)+otherPacks()}   // everything that can be opened (NOT a capacity figure)
 function mmss(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);return(m<10?"0":"")+m+":"+("0"+(s%60)).slice(-2)}
-function timerText(s){if(!s)return"";return s.full?"Pack storage is full ("+(s.packs+shopTotal())+"/"+PS.maximum+"). The timer is paused until you open a pack.":"Next free pack in "+mmss(s.nextMs)}
+function timerText(s){if(!s)return"";return s.full?"Free packs are full ("+s.packs+"/"+s.max+"). The timer is paused until you open a free pack.":"Next free pack in "+mmss(s.nextMs)}
 var meterBuilt=false,syncing=0,lastSync=0;
 function renderPackStatus(){
  var s=supply(),b=$("packStatus");isSigned=isSigned||s!==null;
- var free=s?s.packs:0,n=s?free+shopTotal():0,idle=busy;
+ var free=s?s.packs:0,extra=s?otherPacks():0,idle=busy;
  if(s&&packCount(selPack)<1){for(var q=0;q<PACK_KEYS.length;q++)if(packCount(PACK_KEYS[q])>0){selPack=PACK_KEYS[q];break}}
  var selN=s?packCount(selPack):0;
- if(b)b.textContent=s?("Packs: "+n+" / "+PS.maximum):"Sign in to view packs.";
+ if(b)b.textContent=s?("Free packs: "+free+" / "+PS.maximum):"Sign in to view packs.";
  $("packTimer").textContent=timerText(s);$("shopTimer").textContent=timerText(s);$("shopPacks").textContent=s?free:"–";
  var meter=$("packMeter");meter.hidden=!s;
  if(!meterBuilt){for(var i=0;i<PS.maximum;i++)meter.appendChild(el("i"));meterBuilt=true}
- meter.setAttribute("aria-label",s?n+" of "+PS.maximum+" packs":"Packs");
- for(var j=0;j<meter.children.length;j++)meter.children[j].className=j<n?"on":"";
+ meter.setAttribute("aria-label",s?free+" of "+PS.maximum+" regenerating free packs":"Free packs");
+ for(var j=0;j<meter.children.length;j++)meter.children[j].className=j<free?"on":"";
  $("openBtn").disabled=!(selN>0)||idle;$("openFive").disabled=!(selN>=5)||idle;$("openFive").hidden=selN<5&&!!s;
  var all=$("openAll");all.textContent=selN>1?"Open all ("+selN+")":"Open all";all.disabled=!(selN>=2)||idle;all.hidden=!!s&&selN<2;
- renderPackTypes(s);
+ renderPackTypes(s);renderPackInventory(s);
  $("signInCta").hidden=!!s;
- var hp=$("hdrPacks");hp.hidden=!s;if(s)$("hdrPackCount").textContent=n+"/"+PS.maximum;
+ // Header chip: regenerating free packs n/10, plus a separate "+x" for bonus and purchased packs (never folded into the n/10).
+ var hp=$("hdrPacks");hp.hidden=!s;if(s){$("hdrPackCount").textContent=free+"/"+PS.maximum+(extra>0?" +"+extra:"");hp.setAttribute("aria-label","Free packs "+free+" of "+PS.maximum+", bonus "+bonusTotal()+", purchased "+shopTotal())}
  // When the projected count passes the last server-reported value, re-read the real value from the server.
  if(s&&s.packs>s.stored&&!syncing&&Date.now()-lastSync>15000)syncPacks();
 }
-// Pack-type picker: only shown once the player holds purchased packs. Rebuilt only when counts or the selection change (it re-renders every second).
+// Pack-type picker: shown once the player holds any bonus or purchased pack. Each button shows what can be opened as that type
+// (bonus + ordinary) with the bonus share spelled out. Rebuilt only when counts or the selection change (it re-renders every second).
 function renderPackTypes(s){
  var box=$("packTypes");if(!box)return;
- var show=!!s&&shopTotal()>0,sig=show?PACK_KEYS.map(function(k){return k+packCount(k)}).join()+selPack:"";
+ var show=!!s&&otherPacks()>0,sig=show?PACK_KEYS.map(function(k){return k+ordinaryCount(k)+"/"+bonusOf(k)}).join()+selPack:"";
  box.hidden=!show;$("packTitle").textContent=show&&selPack!=="free"?PACK_LABEL[selPack]+" Pack":"Petal Pack";
  var art=$("packArt");if(art){art.className=show?"pt-"+selPack:""}
  if(sig===packSig)return;packSig=sig;box.innerHTML="";if(!show)return;
- PACK_KEYS.forEach(function(k){var c=packCount(k);if(!c&&k!==selPack)return;var b=el("button","pt pt-"+k+(k===selPack?" on":""));b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",k===selPack?"true":"false");b.dataset.pack=k;b.appendChild(el("span","pt-n",PACK_LABEL[k]));b.appendChild(el("b","",String(c)));box.appendChild(b)});
+ PACK_KEYS.forEach(function(k){var c=packCount(k);if(!c&&k!==selPack)return;var bo=bonusOf(k),b=el("button","pt pt-"+k+(k===selPack?" on":""));b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",k===selPack?"true":"false");b.dataset.pack=k;
+  b.setAttribute("aria-label",PACK_LABEL[k]+" pack: "+c+" available"+(bo?" ("+bo+" bonus)":""));
+  b.appendChild(el("span","pt-n",PACK_LABEL[k]));b.appendChild(el("b","",String(c)));if(bo)b.appendChild(el("span","pt-sub",bo+" bonus"));box.appendChild(b)});
+}
+// Inventory breakdown under the timer: Bonus packs and Purchased packs listed separately from the regenerating n/10.
+function renderPackInventory(s){
+ var box=$("packInventory");if(!box)return;
+ var show=!!s&&otherPacks()>0,sig=show?["free","standard"].map(bonusOf).join()+"|"+["standard","rare","legendary","ultra"].map(function(k){return ordinaryCount(k)}).join():"";
+ box.hidden=!show;if(sig===invSig)return;invSig=sig;box.innerHTML="";if(!show)return;
+ function group(title,items){var live=items.filter(function(x){return x[1]>0});if(!live.length)return;var g=el("div","pinv-group");g.appendChild(el("span","pinv-title",title));live.forEach(function(x){var c=el("span","pinv-chip pt-"+x[0]);c.appendChild(el("span","",PACK_LABEL[x[0]]));c.appendChild(el("b","",String(x[1])));g.appendChild(c)});box.appendChild(g)}
+ group("Bonus packs",[["free",bonusOf("free")],["standard",bonusOf("standard")]]);
+ group("Purchased packs",["standard","rare","legendary","ultra"].map(function(k){return[k,ordinaryCount(k)]}));
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#packTypes [data-pack]");if(!b||busy)return;selPack=b.dataset.pack;packSig="";renderPackStatus()});
 async function syncPacks(){
  if(!window.Cloud||!Cloud.isConfigured()||!isSigned)return;
  syncing=1;lastSync=Date.now();
- try{var r=await Cloud.loadPackStatus();if(r){state.packs=r.packs;state.packUpdatedAt=r.packUpdatedAt;if(r.shopPacks)state.shopPacks=r.shopPacks}}catch(_){}
+ try{var r=await Cloud.loadPackStatus();if(r){state.packs=r.packs;state.packUpdatedAt=r.packUpdatedAt;if(r.shopPacks)state.shopPacks=r.shopPacks;if(r.bonusPacks)state.bonusPacks=r.bonusPacks}}catch(_){}
  syncing=0;renderPackStatus();
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&state.packs!==undefined)syncPacks()});
 
-async function refreshCloud(){var remote=await Cloud.load();if(remote){state=remote;S.save(C,store,withoutCards(state));renderPackStatus();if(current==="inventory")inv();if(current==="book")book();prof();renderHistory();if(window.CraftUI)CraftUI.onState();if(window.ShopUI)ShopUI.onState();if(window.TriviaUI)TriviaUI.onState();var msg="Cloud inventory loaded: "+remote.loadedCardCount+" card(s).";if(remote.loadWarnings&&remote.loadWarnings.length)msg+=" Some account data could not load ("+remote.loadWarnings.join("; ")+").";authStatus(msg);}}
+async function refreshCloud(){var remote=await Cloud.load();if(remote){state=remote;S.save(C,store,withoutCards(state));renderPackStatus();if(current==="inventory")inv();if(current==="book")book();prof();renderHistory();if(window.CraftUI)CraftUI.onState();if(window.ShopUI)ShopUI.onState();if(window.TriviaUI)TriviaUI.onState();if(window.ReferralUI)ReferralUI.onState();var msg="Cloud inventory loaded: "+remote.loadedCardCount+" card(s).";if(remote.loadWarnings&&remote.loadWarnings.length)msg+=" Some account data could not load ("+remote.loadWarnings.join("; ")+").";authStatus(msg);}}
 
 // ---------------- opening packs ----------------
 async function errText(e){var msg=(e&&e.message)||"Unable to open pack.";try{if(e&&e.context&&typeof e.context.json==="function"){var body=await e.context.json();if(body&&body.error)msg=body.error}}catch(_){}return msg.replace(/^FunctionsHttpError: /,"")}
@@ -117,6 +133,9 @@ async function openOne(type){
  var result=await Cloud.openPack(type);
  if(typeof result.packs==="number"){state.packs=result.packs;state.packUpdatedAt=result.packUpdatedAt}
  if(result.shopPacks)state.shopPacks=result.shopPacks;
+ if(result.bonusPacks)state.bonusPacks=result.bonusPacks;
+ // Referral milestone reached by THIS opening (server-reported; the friend's reward is already in the Standard Bonus balance).
+ if(result.referral&&result.referral.qualified_now&&result.replayed!==true){var fr=result.referral.friend_reward||{};K.toast("Referral milestone reached! You received "+(fr.count||1)+" Standard Bonus Pack"+((fr.count||1)===1?"":"s")+".","success")}
  return{replayed:result.replayed===true,pulls:result.pulls.map(function(x){return{petalId:x.petalId,rarity:x.rarity,finish:x.finish,cardId:x.cardId}})}
 }
 function bgRefresh(){refreshCloud().catch(function(){})}
@@ -247,7 +266,7 @@ function dropRates(){
 $("ratesBtn").onclick=dropRates;$("ratesBtn2").onclick=dropRates;
 function oddsOrBetter(from){var t=0;C.rarities.forEach(function(r){if(ri(r)>=ri(from)&&C.rarityOdds[r])t+=C.rarityOdds[r]});return Math.round(t*10)/10}
 $("miniOdds").innerHTML=[["Epic","Epic or better"],["Legendary","Legendary or better"],["Mythic","Mythic or better"]].map(function(x){return'<div class="rate mini" style="--c:'+C.colors[x[0]]+'"><span class="sw"></span><span class="rn">'+x[1]+'</span><span class="rv">'+oddsOrBetter(x[0])+'%</span></div>'}).join("")+'<div class="rate mini holo"><span class="sw"></span><span class="rn">Holographic</span><span class="rv">'+C.finishOdds.Holographic+'%</span></div><div class="rate mini gold"><span class="sw"></span><span class="rn">Golden</span><span class="rv">'+C.finishOdds.Golden+'%</span></div>';
-var rules=["<b>"+C.pullsPerOpening+" cards</b> in every pack","Hold up to <b>"+PS.maximum+"</b> unopened packs","<b>1 free pack</b> every "+PS.regenerationMinutes+" minutes","New accounts start with <b>"+PS.starting+"</b> packs","The timer pauses while you are at the cap"];
+var rules=["<b>"+C.pullsPerOpening+" cards</b> in every pack","Free packs hold up to <b>"+PS.maximum+"</b> at a time","<b>1 free pack</b> every "+PS.regenerationMinutes+" minutes","New accounts start with <b>"+PS.starting+"</b> packs","The timer pauses while your free packs are full","Bonus and purchased packs are stored separately and never reduce this"];
 $("packRules").innerHTML=rules.map(function(r){return"<li>"+r+"</li>"}).join("");$("shopRules").innerHTML=rules.map(function(r){return"<li>"+r+"</li>"}).join("");
 
 // ---------------- collection ----------------
@@ -300,7 +319,7 @@ function prof(){var p=G.profile(DB,C,state);$("stats").innerHTML=[["Game version
  var counts={};ownedEntries().forEach(function(e){counts[e.rarity]=(counts[e.rarity]||0)+e.qty});
  $("profRarities").innerHTML=C.scoring.rarityOrder.slice().reverse().map(function(r){return'<div style="--c:'+(C.colors[r]||"#999")+'">'+r+'<b>'+fmt(counts[r]||0)+'</b></div>'}).join("")}
 function authStatus(msg){$("authStatus").textContent=msg}
-function renderAuth(session){var signed=!!(session&&session.user);isSigned=signed;$("authSignedOut").hidden=signed;$("authSignedIn").hidden=!signed;identity.email=signed?(session.user.email||"Signed-in user"):null;if(!signed){identity.name=null;state.packs=undefined;state.shopPacks=undefined;if(window.ShopUI)ShopUI.onSignOut();if(window.TriviaUI)TriviaUI.onSignOut()}if(signed)authStatus("Signed in. Loading your cloud inventory…");else authStatus("Not signed in. Sign in to open server-authoritative packs.");setIdentity();renderPackStatus();}
+function renderAuth(session){var signed=!!(session&&session.user);isSigned=signed;$("authSignedOut").hidden=signed;$("authSignedIn").hidden=!signed;identity.email=signed?(session.user.email||"Signed-in user"):null;if(!signed){identity.name=null;state.packs=undefined;state.shopPacks=undefined;state.bonusPacks=undefined;if(window.ReferralUI)ReferralUI.onAuth(false);if(window.ShopUI)ShopUI.onSignOut();if(window.TriviaUI)TriviaUI.onSignOut()}if(signed&&window.ReferralUI)ReferralUI.onAuth(true);if(signed)authStatus("Signed in. Loading your cloud inventory…");else authStatus("Not signed in. Sign in to open server-authoritative packs.");setIdentity();renderPackStatus();}
 if(window.Cloud&&Cloud.isConfigured()){Cloud.onAuthChange(function(session){renderAuth(session);if(session)refreshCloud().catch(function(e){authStatus("Cloud load failed: "+e.message)});});Cloud.getSession().then(async function(session){renderAuth(session);if(session){await refreshCloud();}}).catch(function(e){authStatus("Connection error: "+e.message)});
  $("signUpBtn").onclick=async function(){try{authStatus("Creating account…");var r=await Cloud.signUp($("authEmail").value.trim(),$("authPassword").value);if(r.needsEmail)authStatus("Check your email to confirm your account, then log in.");else authStatus("Account created.")}catch(e){authStatus(e.message);K.toast(e.message,"error")}};
  $("signInBtn").onclick=async function(){try{authStatus("Logging in…");await Cloud.signIn($("authEmail").value.trim(),$("authPassword").value);renderAuth(await Cloud.getSession());await refreshCloud();$("summary").textContent="";authStatus("Cloud inventory loaded: "+(state.loadedCardCount||0)+" card(s).");K.toast("Signed in.","success")}catch(e){authStatus(e.message);K.toast(e.message,"error")}};
@@ -328,7 +347,7 @@ $("setReset").onclick=function(){Settings.reset()};
 $("quickMute").onclick=function(){Settings.set("muted",!Settings.get("muted"))};
 Settings.onChange(syncSettings);syncSettings();
 
-window.UIKit={show:show,card:card,byId:byId,refreshCloud:refreshCloud,getState:function(){return state},setIdentity:setIdentity,current:function(){return current},isSigned:function(){return isSigned},removeCards:removeCards,setSellMode:setSellMode,bgRefresh:bgRefresh,renderPackStatus:renderPackStatus,applyPacks:function(r){if(r&&typeof r.packs==="number"){state.packs=r.packs;state.packUpdatedAt=r.pack_updated_at||state.packUpdatedAt}if(r&&r.shop_packs)state.shopPacks=r.shop_packs;packSig="";renderPackStatus()},ownedPackTotal:totalUnopened};
+window.UIKit={show:show,card:card,byId:byId,refreshCloud:refreshCloud,getState:function(){return state},setIdentity:setIdentity,current:function(){return current},isSigned:function(){return isSigned},removeCards:removeCards,setSellMode:setSellMode,bgRefresh:bgRefresh,renderPackStatus:renderPackStatus,applyPacks:function(r){if(r&&typeof r.packs==="number"){state.packs=r.packs;state.packUpdatedAt=r.pack_updated_at||state.packUpdatedAt}if(r&&r.shop_packs)state.shopPacks=r.shop_packs;if(r&&r.bonus_packs)state.bonusPacks=r.bonus_packs;packSig="";invSig="";renderPackStatus()},ownedPackTotal:totalUnopened,purchasedPackTotal:shopTotal,bonusPackTotal:bonusTotal};
 if($("sellToggle"))$("sellToggle").onclick=function(){setSellMode(!sellMode)};if($("sellDone"))$("sellDone").onclick=function(){setSellMode(false)};
 buildTabs();renderPackStatus();renderHistory();invStats();
 setInterval(function(){if(!document.hidden)renderPackStatus()},1000);
