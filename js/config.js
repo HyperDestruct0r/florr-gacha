@@ -1,5 +1,5 @@
 (function(r){var C={
- version:"2.1",
+ version:"2.2",
  rarities:["Common","Unusual","Rare","Epic","Legendary","Mythic","Ultra","Super","Eternal","Unique"],
  rarityOdds:{Common:50,Unusual:25,Rare:13,Epic:6.5,Legendary:3,Mythic:1.4,Ultra:0.7,Super:0.3,Eternal:0.1},
  finishes:["Normal","Holographic","Golden"],

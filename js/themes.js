@@ -1,0 +1,195 @@
+// Pass 2.2 — Global theme system. THE single source of truth for themes: token sets, asset manifest, loader, and global-theme sync.
+// ADDING A THEME = (1) add an entry to THEMES (tokens = only what differs from BASE), (2) add its MANIFEST entry, (3) drop its artwork in
+// assets/themes/<id>/, (4) it is registered by being in both tables. No page/component code changes. See docs/THEMES.md.
+// SECURITY: this file only DISPLAYS the server's choice. Who may CHANGE the global theme is decided by the database function
+// set_active_theme (Owner only, Pass 2.1 app_owners). Preview here is purely local and never calls the server.
+(function(r){
+"use strict";
+var VERSION=1;                       // THEME_CONFIG_VERSION: bump when a theme definition changes incompatibly (stored with the active theme)
+var CACHE_KEY="florr.theme.v1",POLL_MS=300000;
+
+// Base tokens = the Default theme (identical to the :root defaults in css/style.css; tests keep both equal).
+var BASE={"--bg":"#101521","--bg2":"#171F2E","--p":"#202B3D","--p2":"#29374B","--cy":"#42B9E8","--cy-d":"#2a8fba","--t":"#F1F4FA","--m":"#9BA9BC",
+ "--line":"rgba(155,169,188,.16)","--line2":"rgba(155,169,188,.28)","--hi":"#E6B85C","--hi-rgb":"230,184,92","--hi-ink":"#2a1b00","--cy-rgb":"66,185,232",
+ "--acc-hi":"#52c5f1","--acc-lo":"#2f9fd0","--acc-hi2":"#6dd0f5","--acc-lo2":"#3aa9da","--acc-edge":"#7fd8f7","--acc-ink":"#06202d","--acc-deep":"#1b6788","--av2":"#2b6fb3",
+ "--hover":"#33455d","--on-text":"#cdeefc","--ph":"#7d8ba0","--sheen":"rgba(41,55,75,.35)","--top-bg":"rgba(16,21,33,.94)","--side-bg":"rgba(23,31,46,.78)","--nav-bg":"#101521",
+ "--scrim":"rgba(8,11,18,.84)","--tip-bg":"#0b101a","--shadow":"0 6px 18px rgba(4,8,16,.35)","--r-l":"16px","--r-m":"12px",
+ "--veil":"linear-gradient(180deg,rgba(16,21,33,0),rgba(16,21,33,0))","--bg-fallback":"linear-gradient(180deg,#101521,#171F2E)"};
+// NEVER themed (semantic): --gold (Golden finish / warnings), --ok, --bad, and the rarity colors in config.js. Tests enforce this.
+
+function T(over){var o={},k;for(k in BASE)o[k]=BASE[k];for(k in over)o[k]=over[k];return o}
+
+var THEMES={
+ "default":{id:"default",name:"Default",description:"The original Florr Gacha look: a dark fantasy night of navy and charcoal with cyan accents and gold highlights.",tokens:T({})},
+ "garden":{id:"garden",name:"Garden",description:"A sunlit fantasy garden: lush trees, wildflowers and a winding stone path, with leaf-green accents and warm golden light.",tokens:T({
+  "--bg":"#0f1c14","--bg2":"#16281b","--p":"#1d3323","--p2":"#294632","--cy":"#7ad88a","--cy-d":"#4fae62","--t":"#f0f7ec","--m":"#a9c2a9",
+  "--line":"rgba(190,225,190,.18)","--line2":"rgba(190,225,190,.30)","--hi":"#f4c76a","--hi-rgb":"244,199,106","--hi-ink":"#2a1b00","--cy-rgb":"122,216,138",
+  "--acc-hi":"#8fe39c","--acc-lo":"#4fb868","--acc-hi2":"#a6ecb0","--acc-lo2":"#62c77a","--acc-edge":"#c3f5ca","--acc-ink":"#07220f","--acc-deep":"#2a7a3c","--av2":"#2f8a4a",
+  "--hover":"#35583f","--on-text":"#dcf7e0","--ph":"#86a08a","--sheen":"rgba(80,130,90,.30)","--top-bg":"rgba(13,26,18,.94)","--side-bg":"rgba(18,34,24,.80)","--nav-bg":"#0f1c14",
+  "--scrim":"rgba(5,12,8,.84)","--tip-bg":"#08130c","--shadow":"0 6px 18px rgba(2,10,4,.38)","--r-l":"18px","--r-m":"13px",
+  "--veil":"radial-gradient(ellipse at 50% 42%,rgba(8,20,12,.34),rgba(8,20,12,.08) 72%),linear-gradient(180deg,rgba(8,20,12,.22),rgba(8,20,12,0) 30%)",
+  "--bg-fallback":"linear-gradient(180deg,#2c6b73 0%,#7fae78 50%,#2f6f3a 100%)"})},
+ "winter":{id:"winter",name:"Winter",description:"A frozen twilight valley: snow-laden evergreens, an ice-bound lake, glittering crystals and distant mountains under a soft aurora.",tokens:T({
+  "--bg":"#0b1626","--bg2":"#112239","--p":"#192e47","--p2":"#243f5e","--cy":"#8fd8ff","--cy-d":"#5eb4e6","--t":"#f2f8ff","--m":"#a8bdd4",
+  "--line":"rgba(170,205,240,.18)","--line2":"rgba(170,205,240,.30)","--hi":"#dff1ff","--hi-rgb":"223,241,255","--hi-ink":"#0b2236","--cy-rgb":"143,216,255",
+  "--acc-hi":"#a6e2ff","--acc-lo":"#62b8ee","--acc-hi2":"#bdeaff","--acc-lo2":"#78c4f4","--acc-edge":"#dff4ff","--acc-ink":"#06202d","--acc-deep":"#3a7fae","--av2":"#3f86c4",
+  "--hover":"#33567a","--on-text":"#e6f6ff","--ph":"#8aa1ba","--sheen":"rgba(110,160,210,.22)","--top-bg":"rgba(9,20,36,.94)","--side-bg":"rgba(14,29,48,.80)","--nav-bg":"#0b1626",
+  "--scrim":"rgba(4,10,20,.86)","--tip-bg":"#07111e","--shadow":"0 6px 18px rgba(2,6,16,.42)","--r-l":"14px","--r-m":"11px",
+  "--veil":"radial-gradient(ellipse at 50% 45%,rgba(6,14,30,.34),rgba(6,14,30,.08) 72%),linear-gradient(180deg,rgba(6,14,30,.18),rgba(6,14,30,0) 30%)",
+  "--bg-fallback":"linear-gradient(180deg,#0b1d3c 0%,#2f6296 45%,#9fcce6 60%,#bcd6ec 100%)"})}
+};
+var ORDER=["default","garden","winter"];
+
+// ---- centralized asset manifest. Paths are relative to the site root (the GitHub Pages origin). Nothing else in the app names an image path.
+// Versioned file names (.v1.) are the cache-busting scheme: changed artwork gets a NEW name, old names are never reused.
+function dir(id){return "assets/themes/"+id+"/"}
+var MANIFEST={
+ "default":{configVersion:VERSION,
+  background:{desktop:"assets/bg.svg",mid:"assets/bg.svg",mobile:"assets/bg-mobile.svg",fallback:null},   // the original vector backdrop is kept (tiny, resolution independent)
+  preview:dir("default")+"preview.v1.webp",decor:{divider:dir("default")+"decor/divider.v1.svg"}},
+ "garden":{configVersion:VERSION,
+  background:{desktop:dir("garden")+"background.v1.webp",mid:dir("garden")+"background-1280.v1.webp",mobile:dir("garden")+"background-mobile.v1.webp",fallback:dir("garden")+"background-fallback.v1.jpg"},
+  preview:dir("garden")+"preview.v1.webp",decor:{divider:dir("garden")+"decor/divider.v1.svg"}},
+ "winter":{configVersion:VERSION,
+  background:{desktop:dir("winter")+"background.v1.webp",mid:dir("winter")+"background-1280.v1.webp",mobile:dir("winter")+"background-mobile.v1.webp",fallback:dir("winter")+"background-fallback.v1.jpg"},
+  preview:dir("winter")+"preview.v1.webp",decor:{divider:dir("winter")+"decor/divider.v1.svg"}}
+};
+
+var doc=typeof document!=="undefined"?document:null,win=typeof window!=="undefined"?window:null;
+var state={active:"default",shown:null,previewing:null,serverVersion:null,updatedAt:null,seq:0,layerOn:0,started:false,off:null,timer:null,subs:[],loadFail:{}};
+var imgCache={},lastPick=null;
+
+function known(id){return typeof id==="string"&&Object.prototype.hasOwnProperty.call(THEMES,id)&&Object.prototype.hasOwnProperty.call(MANIFEST,id)}
+function norm(id){return known(id)?id:"default"}
+// Same origin as the page = the GitHub Pages origin. Resolved against the DOCUMENT (not the stylesheet: url() inside a CSS variable would otherwise resolve relative to css/).
+function url(p){try{return doc?new URL(p,doc.baseURI).href:p}catch(_){return p}}
+
+// ---- viewport variant: portrait/narrow -> mobile, small laptops/Chromebooks (<=1400px wide) -> 1280, otherwise full size
+function variantKeys(){
+ var w=win?win.innerWidth:1920,h=win?win.innerHeight:1080,dpr=win&&win.devicePixelRatio||1;
+ if(h>w*1.05||w<=699)return["mobile","mid","desktop"];
+ if(w<=1400||(w<=1700&&dpr<1.5))return["mid","desktop"];
+ return["desktop","mid"];
+}
+function pick(id){var b=MANIFEST[id].background,ks=variantKeys();for(var i=0;i<ks.length;i++)if(b[ks[i]])return b[ks[i]];return null}
+
+// ---- image loading: de-duplicated (one request per URL per session), decoded before use, never throws
+function loadImg(u){
+ if(!doc)return Promise.reject(new Error("no document"));
+ if(imgCache[u])return imgCache[u];
+ var p=new Promise(function(res,rej){var im=new Image();im.decoding="async";im.onload=function(){(im.decode?im.decode().catch(function(){}):Promise.resolve()).then(function(){res(u)})};im.onerror=function(){delete imgCache[u];rej(new Error("failed to load "+u))};im.src=url(u)});
+ imgCache[u]=p;return p;
+}
+
+function layers(){
+ if(!doc)return null;
+ var host=doc.getElementById("themeBg");
+ if(!host){host=doc.createElement("div");host.id="themeBg";host.className="theme-bg";host.setAttribute("aria-hidden","true");host.appendChild(doc.createElement("i"));host.appendChild(doc.createElement("i"));
+  if(doc.body)doc.body.insertBefore(host,doc.body.firstChild);else return null}
+ return host.children;
+}
+
+function applyTokens(id){
+ if(!doc)return;var t=THEMES[id].tokens,s=doc.documentElement.style,k;
+ for(k in t)s.setProperty(k,t[k]);
+ doc.documentElement.setAttribute("data-theme",id);
+ var mc=doc.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute("content",t["--nav-bg"]);
+}
+
+function swapBackground(id,seq){
+ var L=layers();if(!L)return Promise.resolve();
+ var m=MANIFEST[id],first=pick(id),chain=[];
+ if(first)chain.push(first);if(m.background.fallback&&chain.indexOf(m.background.fallback)<0)chain.push(m.background.fallback);
+ function attempt(i){
+  if(i>=chain.length){
+   // every artwork file failed: keep the theme's own CSS fallback gradient (never blank, never a broken layout)
+   if(seq===state.seq){L[0].classList.remove("on");L[1].classList.remove("on");state.loadFail[id]=true;try{console.warn("[themes] artwork for '"+id+"' unavailable; using the CSS fallback background.")}catch(_){}}
+   return;
+  }
+  return loadImg(chain[i]).then(function(u){
+   if(seq!==state.seq)return;                       // a newer theme request superseded this one
+   var next=state.layerOn?0:1,cur=state.layerOn;
+   L[next].style.backgroundImage="url("+url(u)+")";
+   // load-before-remove: the new picture is fully decoded before the old one fades out
+   L[next].classList.add("on");L[cur].classList.remove("on");state.layerOn=next;lastPick=u;delete state.loadFail[id];
+  },function(e){try{console.warn("[themes] "+e.message)}catch(_){}return attempt(i+1)});
+ }
+ return Promise.resolve(attempt(0));
+}
+
+function applyDecor(id,seq){
+ if(!doc)return;var d=MANIFEST[id].decor&&MANIFEST[id].decor.divider;
+ if(!d){doc.documentElement.style.setProperty("--deco-divider","none");return}
+ loadImg(d).then(function(){if(seq===state.seq)doc.documentElement.style.setProperty("--deco-divider","url("+url(d)+")")},function(e){try{console.warn("[themes] "+e.message)}catch(_){}if(seq===state.seq)doc.documentElement.style.setProperty("--deco-divider","none")});
+}
+
+function preload(id){
+ if(!doc||!doc.head)return;var u=pick(id);if(!u||u.slice(-4)===".svg")return;
+ if(doc.querySelector('link[data-theme-preload]'))return;
+ var l=doc.createElement("link");l.rel="preload";l.as="image";l.href=url(u);l.setAttribute("data-theme-preload","1");doc.head.appendChild(l);
+}
+
+function show(id,quiet){
+ id=norm(id);if(state.shown===id)return Promise.resolve();
+ var first=state.shown===null;state.shown=id;state.seq++;var seq=state.seq;
+ if(doc&&!first&&!quiet){var h=doc.documentElement;h.classList.add("theme-switching");setTimeout(function(){h.classList.remove("theme-switching")},420)}
+ applyTokens(id);applyDecor(id,seq);
+ return swapBackground(id,seq).then(function(){emit()});
+}
+
+function emit(){var s=snapshot();state.subs.forEach(function(f){try{f(s)}catch(_){}})}
+function snapshot(){return{active:state.active,shown:state.shown,previewing:state.previewing,updatedAt:state.updatedAt}}
+
+// ---- cache of the last known GLOBAL theme (for a flash-free first paint only; the server always wins)
+function readCache(){try{var c=JSON.parse(localStorage.getItem(CACHE_KEY));if(c&&known(c.id)&&c.cv===VERSION)return c}catch(_){}return null}
+function writeCache(id,at){try{localStorage.setItem(CACHE_KEY,JSON.stringify({id:id,cv:VERSION,at:at||null}))}catch(_){}}
+
+// ---- public: set the global theme as learned from the server (or the cache). A preview in progress is never overridden.
+function setActive(id,meta){
+ var n=norm(id);
+ if(meta&&meta.config_version!=null)state.serverVersion=meta.config_version;
+ if(meta&&meta.config_version!=null&&meta.config_version>VERSION){try{console.warn("[themes] server theme config version "+meta.config_version+" is newer than this build ("+VERSION+"). Reload to get the latest theme definitions.")}catch(_){}}
+ if(meta&&meta.updated_at)state.updatedAt=meta.updated_at;
+ state.active=n;writeCache(n,state.updatedAt);
+ if(!state.previewing)return show(n);
+ emit();return Promise.resolve();
+}
+
+function init(){   // synchronous, called from <head>: paints the last known theme immediately
+ if(!doc)return;var c=readCache(),id=c?c.id:"default";state.active=id;
+ applyTokens(id);state.shown=id;applyDecor(id,state.seq);preload(id);
+ var s0=state.seq,go=function(){if(s0===state.seq)swapBackground(id,s0)};   // a newer show() (server answer) always wins over this first paint
+ if(doc.body)go();else doc.addEventListener("DOMContentLoaded",go);
+}
+
+// ---- Owner-local preview. Never touches the server, never touches the cache of the global theme.
+function preview(id){if(!known(id))return Promise.resolve();state.previewing=id;return show(id)}
+function endPreview(){if(!state.previewing)return Promise.resolve();state.previewing=null;return show(state.active)}
+
+// ---- server sync (Supabase). Realtime when possible, low-frequency polling as a safety net, refresh on focus/online.
+function fetchActive(){
+ if(!r.Cloud||!r.Cloud.getActiveTheme)return Promise.resolve(null);
+ return r.Cloud.getActiveTheme().then(function(row){if(row&&row.active_theme)setActive(row.active_theme,row);return row},function(e){try{console.warn("[themes] could not read the global theme; keeping the current one.",e&&e.message)}catch(_){}return null});
+}
+function start(){
+ if(state.started||!doc)return;state.started=true;
+ fetchActive();
+ if(r.Cloud&&r.Cloud.subscribeTheme){try{state.off=r.Cloud.subscribeTheme(function(row){if(row&&row.active_theme)setActive(row.active_theme,row)},function(){fetchActive()})}catch(_){}}
+ state.timer=setInterval(function(){if(!doc.hidden)fetchActive()},POLL_MS);
+ doc.addEventListener("visibilitychange",function(){if(!doc.hidden)fetchActive()});
+ if(win)win.addEventListener("online",fetchActive);
+ var rz=null;if(win)win.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){var id=state.shown;if(!id||pick(id)===lastPick)return;state.shown=null;show(id,true)},500)});
+}
+function stop(){if(state.off){try{state.off()}catch(_){}state.off=null}if(state.timer){clearInterval(state.timer);state.timer=null}state.started=false}
+
+// ---- Theme Manager helpers
+function scope(el,id){var t=THEMES[norm(id)].tokens,k;for(k in t)el.style.setProperty(k,t[k])}   // token-scope an element so it renders a theme without activating it
+function previewUrl(id){return known(id)?MANIFEST[id].preview:null}
+
+r.ThemeKit={VERSION:VERSION,BASE:BASE,THEMES:THEMES,MANIFEST:MANIFEST,ORDER:ORDER,known:known,norm:norm,list:function(){return ORDER.filter(known).map(function(i){return THEMES[i]})},
+ init:init,start:start,stop:stop,setActive:setActive,preview:preview,endPreview:endPreview,active:function(){return state.active},shown:function(){return state.shown},
+ previewing:function(){return state.previewing},onChange:function(f){state.subs.push(f)},scope:scope,previewUrl:previewUrl,variantKeys:variantKeys,pick:pick,loadImg:loadImg,
+ refresh:fetchActive,_state:state};
+if(typeof module!=="undefined")module.exports=r.ThemeKit;
+if(doc)init();
+})(typeof window!=="undefined"?window:globalThis);

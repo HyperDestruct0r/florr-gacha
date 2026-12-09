@@ -17,6 +17,7 @@ function addNav(){
 }
 function applyPermissions(){
  var page=$("admin");
+ if(!S.perms.is_owner&&window.ThemeKit&&ThemeKit.previewing())ThemeKit.endPreview();
  if(allowed()){addNav()}
  else{removeNav();S.built=false;S.analysis=null;S.result=null;S.qText=S.sText=S.qFile=S.sFile=null;if(page){page.textContent=""}if(window.UIKit&&UIKit.current()==="admin")UIKit.show("gacha")}
 }
@@ -44,9 +45,10 @@ function render(){
  chips.appendChild(el("span","adm-chip on","Administrator"));
  chips.appendChild(el("span","adm-chip"+(S.perms.is_owner?" on owner":""),S.perms.is_owner?"Owner":"Not an owner"));
  role.appendChild(chips);
- role.appendChild(el("p","note",S.perms.is_owner?"You are the owner: you have every administrator tool plus owner-only controls, which will arrive in a later update. Administrators do not receive owner permissions.":"You are an administrator. Owner-only controls are not available to administrators."));
+ role.appendChild(el("p","note",S.perms.is_owner?"You are the owner: you have every administrator tool plus the owner-only Theme Manager. Administrators do not receive owner permissions.":"You are an administrator. Owner-only controls are not available to administrators."));
  page.appendChild(role);
 
+ if(S.perms.is_owner&&window.ThemeManagerUI&&window.ThemeKit)page.appendChild(ThemeManagerUI.panel());
  page.appendChild(importerPanel());
 }
 
