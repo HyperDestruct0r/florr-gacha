@@ -24,17 +24,20 @@ function card(e,flip,qty){var p=byId[e.petalId],d=document.createElement("div");
  return d}
 
 // ---------------- navigation ----------------
-var GROUP={gacha:"gacha",inventory:"collection",book:"collection",trade:"collection",history:"collection",craft:"craft",leaderboard:"leaderboard",player:"leaderboard",profile:"profile",shop:"shop",trivia:"trivia",settings:"settings"};
+var GROUP={gacha:"gacha",inventory:"collection",book:"collection",trade:"collection",history:"collection",craft:"craft",leaderboard:"leaderboard",player:"leaderboard",profile:"profile",shop:"shop",trivia:"trivia",settings:"settings",admin:"admin"};
 var TABS=[["inventory","Cards","cards"],["book","Collection Book","book"],["trade","Trading","trade"],["history","Pull History","history"]];
 var current="gacha";
 function buildTabs(){document.querySelectorAll(".subtabs").forEach(function(box){box.innerHTML="";box.setAttribute("role","tablist");TABS.forEach(function(t){var b=el("button",t[0]===current?"on":"");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",t[0]===current?"true":"false");b.dataset.p=t[0];b.appendChild(K.icon(t[2]));b.appendChild(el("span","",t[1]));box.appendChild(b)})})}
 function show(p){
- if(!$(p))return;current=p;
+ if(!$(p))return;
+ // Pass 2.1: Admin Tools is permission-gated. This only avoids showing an empty page; the server enforces every admin action regardless.
+ if(p==="admin"&&!(window.AdminUI&&AdminUI.allowed()))return;
+ current=p;
  document.querySelectorAll(".page").forEach(function(x){x.classList.toggle("on",x.id===p)});
  var g=GROUP[p];
- document.querySelectorAll("#nav button,#bottomNav button[data-g]").forEach(function(b){var on=b.dataset.g===g||(b.id==="moreBtn"&&(g==="profile"||g==="shop"||g==="trivia"||g==="settings"));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ document.querySelectorAll("#nav button,#bottomNav button[data-g]").forEach(function(b){var on=b.dataset.g===g||(b.id==="moreBtn"&&(g==="profile"||g==="shop"||g==="trivia"||g==="settings"||g==="admin"));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  closeMore();buildTabs();
- if(p!=="inventory"&&sellMode){sellMode=false;var st=$("sellToggle");if(st){st.setAttribute("aria-pressed","false");st.classList.remove("on")}$("sellBar").hidden=true}if(p==="inventory"){invLimit=PAGE_STEP;inv()}if(p==="book")book();if(p==="profile"){prof();if(window.ReferralUI)ReferralUI.onShow()}if(p==="history")renderHistory();if(p==="shop")renderShop();if(p==="trivia"&&window.TriviaUI)TriviaUI.onShow();
+ if(p!=="inventory"&&sellMode){sellMode=false;var st=$("sellToggle");if(st){st.setAttribute("aria-pressed","false");st.classList.remove("on")}$("sellBar").hidden=true}if(p==="inventory"){invLimit=PAGE_STEP;inv()}if(p==="book")book();if(p==="profile"){prof();if(window.ReferralUI)ReferralUI.onShow()}if(p==="history")renderHistory();if(p==="shop")renderShop();if(p==="trivia"&&window.TriviaUI)TriviaUI.onShow();if(p==="admin"&&window.AdminUI)AdminUI.onShow();
  if(p==="craft"&&window.CraftUI)CraftUI.onShow();if(p==="trade"&&window.TradeUI)TradeUI.onShow();if(p==="leaderboard"&&window.SocialUI)SocialUI.onShowLeaderboard();
  window.scrollTo(0,0);
 }
