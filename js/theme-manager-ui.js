@@ -69,7 +69,15 @@ function panel(){
  var ui={render:function(){var old=mounted;if(!old||!old.parentNode)return;var np=panel();old.parentNode.replaceChild(np,old)}};mounted=host;
  var ph=el("div","panel-head");ph.appendChild(el("h3","","Theme Manager"));ph.appendChild(el("span","chip-info","Owner only"));host.appendChild(ph);
  host.appendChild(el("p","note","Pick the look every player sees. Preview shows a theme only to you; Activate changes it for everyone after you confirm."));
- var g=el("div","thm-grid");TK.list().forEach(function(t){g.appendChild(card(t.id,ui))});host.appendChild(g);
+ (TK.GROUPS||[{id:"all",name:"Themes",description:"Choose a theme.",themes:TK.ORDER}]).forEach(function(group){
+  var section=el("section","thm-category");section.dataset.category=group.id;
+  var head=el("div","thm-category-head");head.appendChild(el("h4","",group.name));
+  if(group.description)head.appendChild(el("p","note",group.description));
+  section.appendChild(head);
+  var g=el("div","thm-grid");
+  group.themes.forEach(function(id){if(TK.THEMES[id])g.appendChild(card(id,ui))});
+  if(g.children.length){section.appendChild(g);host.appendChild(section)}
+ });
  return host;
 }
 r.ThemeManagerUI={panel:panel,updateBar:updateBar};

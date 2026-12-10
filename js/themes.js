@@ -5,7 +5,7 @@
 // set_active_theme (Owner only, Pass 2.1 app_owners). Preview here is purely local and never calls the server.
 (function(r){
 "use strict";
-var VERSION=1;                       // THEME_CONFIG_VERSION: bump when a theme definition changes incompatibly (stored with the active theme)
+var VERSION=2;                       // THEME_CONFIG_VERSION: bump when a theme definition changes incompatibly (stored with the active theme)
 var CACHE_KEY="florr.theme.v1",POLL_MS=300000;
 
 // Base tokens = the Default theme (identical to the :root defaults in css/style.css; tests keep both equal).
@@ -20,8 +20,8 @@ var BASE={"--bg":"#101521","--bg2":"#171F2E","--p":"#202B3D","--p2":"#29374B","-
 function T(over){var o={},k;for(k in BASE)o[k]=BASE[k];for(k in over)o[k]=over[k];return o}
 
 var THEMES={
- "default":{id:"default",name:"Default",description:"The original Florr Gacha look: a dark fantasy night of navy and charcoal with cyan accents and gold highlights.",tokens:T({})},
- "garden":{id:"garden",name:"Garden",description:"A sunlit fantasy garden: lush trees, wildflowers and a winding stone path, with leaf-green accents and warm golden light.",tokens:T({
+ "default":{id:"default",name:"Default",category:"core",description:"The original Florr Gacha look: a dark fantasy night of navy and charcoal with cyan accents and gold highlights.",tokens:T({})},
+ "garden":{id:"garden",name:"Garden",category:"core",description:"A sunlit fantasy garden: lush trees, wildflowers and a winding stone path, with leaf-green accents and warm golden light.",tokens:T({
   "--bg":"#0f1c14","--bg2":"#16281b","--p":"#1d3323","--p2":"#294632","--cy":"#7ad88a","--cy-d":"#4fae62","--t":"#f0f7ec","--m":"#a9c2a9",
   "--line":"rgba(190,225,190,.18)","--line2":"rgba(190,225,190,.30)","--hi":"#f4c76a","--hi-rgb":"244,199,106","--hi-ink":"#2a1b00","--cy-rgb":"122,216,138",
   "--acc-hi":"#8fe39c","--acc-lo":"#4fb868","--acc-hi2":"#a6ecb0","--acc-lo2":"#62c77a","--acc-edge":"#c3f5ca","--acc-ink":"#07220f","--acc-deep":"#2a7a3c","--av2":"#2f8a4a",
@@ -29,7 +29,7 @@ var THEMES={
   "--scrim":"rgba(5,12,8,.84)","--tip-bg":"#08130c","--shadow":"0 6px 18px rgba(2,10,4,.38)","--r-l":"18px","--r-m":"13px",
   "--veil":"radial-gradient(ellipse at 50% 42%,rgba(8,20,12,.34),rgba(8,20,12,.08) 72%),linear-gradient(180deg,rgba(8,20,12,.22),rgba(8,20,12,0) 30%)",
   "--bg-fallback":"linear-gradient(180deg,#2c6b73 0%,#7fae78 50%,#2f6f3a 100%)"})},
- "winter":{id:"winter",name:"Winter",description:"A frozen twilight valley: snow-laden evergreens, an ice-bound lake, glittering crystals and distant mountains under a soft aurora.",tokens:T({
+ "winter":{id:"winter",name:"Winter",category:"core",description:"A frozen twilight valley: snow-laden evergreens, an ice-bound lake, glittering crystals and distant mountains under a soft aurora.",tokens:T({
   "--bg":"#0b1626","--bg2":"#112239","--p":"#192e47","--p2":"#243f5e","--cy":"#8fd8ff","--cy-d":"#5eb4e6","--t":"#f2f8ff","--m":"#a8bdd4",
   "--line":"rgba(170,205,240,.18)","--line2":"rgba(170,205,240,.30)","--hi":"#dff1ff","--hi-rgb":"223,241,255","--hi-ink":"#0b2236","--cy-rgb":"143,216,255",
   "--acc-hi":"#a6e2ff","--acc-lo":"#62b8ee","--acc-hi2":"#bdeaff","--acc-lo2":"#78c4f4","--acc-edge":"#dff4ff","--acc-ink":"#06202d","--acc-deep":"#3a7fae","--av2":"#3f86c4",
@@ -37,7 +37,7 @@ var THEMES={
   "--scrim":"rgba(4,10,20,.86)","--tip-bg":"#07111e","--shadow":"0 6px 18px rgba(2,6,16,.42)","--r-l":"14px","--r-m":"11px",
   "--veil":"radial-gradient(ellipse at 50% 45%,rgba(6,14,30,.34),rgba(6,14,30,.08) 72%),linear-gradient(180deg,rgba(6,14,30,.18),rgba(6,14,30,0) 30%)",
   "--bg-fallback":"linear-gradient(180deg,#0b1d3c 0%,#2f6296 45%,#9fcce6 60%,#bcd6ec 100%)"})},
- "christmas-new-year":{id:"christmas-new-year",name:"Christmas / New Year",description:"A festive winter village beneath the aurora, with glowing cottages, decorated evergreens and New Year's fireworks.",tokens:T({
+ "christmas-new-year":{id:"christmas-new-year",name:"Christmas / New Year",category:"seasonal",description:"A festive winter village beneath the aurora, with glowing cottages, decorated evergreens and New Year's fireworks.",tokens:T({
   "--bg":"#091626","--bg2":"#10263c","--p":"#132a40","--p2":"#1d3a52","--cy":"#a3e2ff","--cy-d":"#67c5ed","--t":"#f2f8ff","--m":"#b4cadb",
   "--line":"rgba(177,219,242,.18)","--line2":"rgba(177,219,242,.30)","--hi":"#ffd98b","--hi-rgb":"255,217,139","--hi-ink":"#35200a","--cy-rgb":"163,226,255",
   "--acc-hi":"#a8e5ff","--acc-lo":"#65c3ec","--acc-hi2":"#c2efff","--acc-lo2":"#83d1f3","--acc-edge":"#e0f7ff","--acc-ink":"#082336","--acc-deep":"#397ca0","--av2":"#3b83a8",
@@ -45,7 +45,7 @@ var THEMES={
   "--scrim":"rgba(3,10,20,.86)","--tip-bg":"#06101d","--shadow":"0 6px 18px rgba(2,7,16,.42)","--r-l":"17px","--r-m":"12px",
   "--veil":"radial-gradient(ellipse at 50% 42%,rgba(3,12,24,.42),rgba(3,12,24,.12) 72%),linear-gradient(180deg,rgba(3,12,24,.24),rgba(3,12,24,0) 32%)",
   "--bg-fallback":"linear-gradient(180deg,#07152a 0%,#173b61 48%,#244c68 100%)"})},
- "autumn-harvest":{id:"autumn-harvest",name:"Autumn / Harvest",description:"An enchanted harvest path framed by amber foliage, copper leaves and the warm light of late autumn.",tokens:T({
+ "autumn-harvest":{id:"autumn-harvest",name:"Autumn / Harvest",category:"seasonal",description:"An enchanted harvest path framed by amber foliage, copper leaves and the warm light of late autumn.",tokens:T({
   "--bg":"#1c160f","--bg2":"#2b2015","--p":"#3a2a1b","--p2":"#4a3622","--cy":"#ffd08a","--cy-d":"#e5a653","--t":"#fff5e8","--m":"#d0b99e",
   "--line":"rgba(238,190,126,.18)","--line2":"rgba(238,190,126,.30)","--hi":"#ffd27d","--hi-rgb":"255,210,125","--hi-ink":"#35200a","--cy-rgb":"255,208,138",
   "--acc-hi":"#f5c879","--acc-lo":"#d98b36","--acc-hi2":"#ffdda0","--acc-lo2":"#e8a34d","--acc-edge":"#ffe2a8","--acc-ink":"#2c1907","--acc-deep":"#92551f","--av2":"#a7652d",
@@ -53,12 +53,22 @@ var THEMES={
   "--scrim":"rgba(12,8,4,.86)","--tip-bg":"#171008","--shadow":"0 6px 18px rgba(10,5,1,.42)","--r-l":"18px","--r-m":"13px",
   "--veil":"radial-gradient(ellipse at 50% 42%,rgba(30,17,7,.38),rgba(30,17,7,.12) 72%),linear-gradient(180deg,rgba(30,17,7,.24),rgba(30,17,7,0) 32%)",
   "--bg-fallback":"linear-gradient(180deg,#49301a 0%,#93602c 48%,#3d2818 100%)"})}
+,
+ "jungle":{id:"jungle",name:"Jungle",category:"biomes",description:"A forest training clearing with a cozy cabin, target dummies, and dense trees framing the scene.",tokens:T({"--bg":"#0c1b12","--bg2":"#13271a","--p":"#1b3524","--p2":"#294a32","--cy":"#8cdb91","--cy-d":"#5bbd6c","--t":"#f0f8ed","--m":"#b0c9b0","--line":"rgba(190,225,190,.18)","--line2":"rgba(190,225,190,.30)","--hi":"#f0c878","--hi-rgb":"240,200,120","--hi-ink":"#2a1b00","--cy-rgb":"140,219,145","--acc-hi":"#9be5a1","--acc-lo":"#56b96b","--acc-hi2":"#b6efbb","--acc-lo2":"#6bc77e","--acc-edge":"#d0f5d3","--acc-ink":"#092010","--acc-deep":"#286c3c","--av2":"#2f8247","--hover":"#355c3e","--on-text":"#e0f5df","--ph":"#91ad94","--sheen":"rgba(80,140,90,.25)","--top-bg":"rgba(10,25,15,.95)","--side-bg":"rgba(16,35,22,.84)","--nav-bg":"#0c1b12","--scrim":"rgba(4,12,7,.86)","--tip-bg":"#07130b","--shadow":"0 6px 18px rgba(2,8,4,.42)","--r-l":"18px","--r-m":"13px","--veil":"radial-gradient(ellipse at 50% 45%,rgba(5,18,8,.30),rgba(5,18,8,.10) 72%),linear-gradient(180deg,rgba(5,18,8,.20),rgba(5,18,8,0) 32%)","--bg-fallback":"linear-gradient(180deg,#12331e 0%,#28613a 48%,#102418 100%)"})},
+ "ocean":{id:"ocean",name:"Ocean",category:"biomes",description:"A vivid underwater world of coral, sea plants, bubbles, distant fish, and shafts of filtered sunlight.",tokens:T({"--bg":"#071b2a","--bg2":"#0d2a3d","--p":"#103044","--p2":"#1d4962","--cy":"#75d8f2","--cy-d":"#3baecf","--t":"#effaff","--m":"#a9cbd8","--line":"rgba(165,220,238,.18)","--line2":"rgba(165,220,238,.30)","--hi":"#f1c978","--hi-rgb":"241,201,120","--hi-ink":"#2a1b00","--cy-rgb":"117,216,242","--acc-hi":"#83e1f5","--acc-lo":"#3daecb","--acc-hi2":"#a9edfa","--acc-lo2":"#59c5df","--acc-edge":"#c5f5fc","--acc-ink":"#06202d","--acc-deep":"#236f91","--av2":"#287a9b","--hover":"#28546a","--on-text":"#dff7ff","--ph":"#89afbf","--sheen":"rgba(65,160,190,.22)","--top-bg":"rgba(5,24,38,.95)","--side-bg":"rgba(10,39,56,.84)","--nav-bg":"#071b2a","--scrim":"rgba(2,12,20,.87)","--tip-bg":"#04131e","--shadow":"0 6px 18px rgba(1,8,14,.44)","--r-l":"16px","--r-m":"12px","--veil":"radial-gradient(ellipse at 50% 45%,rgba(2,18,30,.30),rgba(2,18,30,.08) 72%),linear-gradient(180deg,rgba(2,18,30,.18),rgba(2,18,30,0) 32%)","--bg-fallback":"linear-gradient(180deg,#07304d 0%,#087ca0 50%,#06253a 100%)"})},
+ "desert":{id:"desert",name:"Desert",category:"biomes",description:"Golden dunes, sandstone formations, cacti, and a distant pyramid beneath a warm desert sun.",tokens:T({"--bg":"#24190f","--bg2":"#332316","--p":"#3b2818","--p2":"#5a3d25","--cy":"#ffd08a","--cy-d":"#d99a4b","--t":"#fff6e9","--m":"#d4b999","--line":"rgba(245,205,150,.18)","--line2":"rgba(245,205,150,.30)","--hi":"#ffe0a0","--hi-rgb":"255,224,160","--hi-ink":"#35200a","--cy-rgb":"255,208,138","--acc-hi":"#ffdb9a","--acc-lo":"#d58d3b","--acc-hi2":"#ffe7b8","--acc-lo2":"#e5a653","--acc-edge":"#fff0d2","--acc-ink":"#321d08","--acc-deep":"#92551f","--av2":"#a7652d","--hover":"#6a4b2e","--on-text":"#ffedcf","--ph":"#b99b79","--sheen":"rgba(200,135,60,.22)","--top-bg":"rgba(35,24,14,.95)","--side-bg":"rgba(51,35,22,.84)","--nav-bg":"#24190f","--scrim":"rgba(14,8,3,.86)","--tip-bg":"#1b1008","--shadow":"0 6px 18px rgba(12,6,1,.42)","--r-l":"18px","--r-m":"13px","--veil":"radial-gradient(ellipse at 50% 45%,rgba(35,18,5,.24),rgba(35,18,5,.08) 72%),linear-gradient(180deg,rgba(35,18,5,.16),rgba(35,18,5,0) 32%)","--bg-fallback":"linear-gradient(180deg,#a96e2c 0%,#e6b65c 48%,#68411f 100%)"})},
+ "hel":{id:"hel",name:"Hel",category:"biomes",description:"A dark crimson wasteland of jagged black rock, glowing fissures, and distant embers.",tokens:T({"--bg":"#1b0b10","--bg2":"#2a1017","--p":"#3b1720","--p2":"#50212b","--cy":"#ff8c79","--cy-d":"#d6534b","--t":"#fff0ed","--m":"#d0a7a5","--line":"rgba(255,170,155,.18)","--line2":"rgba(255,170,155,.30)","--hi":"#ffc078","--hi-rgb":"255,192,120","--hi-ink":"#351300","--cy-rgb":"255,140,121","--acc-hi":"#ff9a83","--acc-lo":"#cf5149","--acc-hi2":"#ffb6a5","--acc-lo2":"#e66a58","--acc-edge":"#ffd0c4","--acc-ink":"#200606","--acc-deep":"#8c2929","--av2":"#8d3038","--hover":"#642a32","--on-text":"#ffe1db","--ph":"#b58b8c","--sheen":"rgba(200,55,45,.22)","--top-bg":"rgba(27,8,14,.96)","--side-bg":"rgba(42,14,21,.86)","--nav-bg":"#1b0b10","--scrim":"rgba(10,2,5,.88)","--tip-bg":"#14070b","--shadow":"0 6px 18px rgba(10,1,4,.48)","--r-l":"16px","--r-m":"12px","--veil":"radial-gradient(ellipse at 50% 45%,rgba(20,2,5,.36),rgba(20,2,5,.12) 72%),linear-gradient(180deg,rgba(20,2,5,.24),rgba(20,2,5,0) 32%)","--bg-fallback":"linear-gradient(180deg,#4a1019 0%,#8e2529 48%,#230b12 100%)"})}
 };
-var ORDER=["default","garden","winter","christmas-new-year","autumn-harvest"];
+var ORDER=["default","garden","winter","christmas-new-year","autumn-harvest","jungle","ocean","desert","hel"];
+var GROUPS=[
+ {id:"core",name:"Core Themes",description:"The classic Florr Gacha looks.",themes:["default","garden","winter"]},
+ {id:"seasonal",name:"Seasonal Themes",description:"Themes for the changing seasons and celebrations.",themes:["christmas-new-year","autumn-harvest"]},
+ {id:"biomes",name:"Florr Biomes",description:"Original scenes inspired by the worlds of Florr.io.",themes:["jungle","ocean","desert","hel"]}
+];
 
 // ---- centralized asset manifest. Paths are relative to the site root (the GitHub Pages origin). Nothing else in the app names an image path.
 // Versioned file names (.v1.) are the cache-busting scheme: changed artwork gets a NEW name, old names are never reused.
-function dir(id){return "assets/"+id+"/"}
+function dir(id){return "assets/themes/"+id+"/"}
 var MANIFEST={
  "default":{configVersion:VERSION,
   background:{desktop:"assets/bg.svg",mid:"assets/bg.svg",mobile:"assets/bg-mobile.svg",fallback:null},   // the original vector backdrop is kept (tiny, resolution independent)
@@ -75,6 +85,19 @@ var MANIFEST={
  "autumn-harvest":{configVersion:VERSION,
   background:{desktop:dir("autumn-harvest")+"background.v1.webp",mid:dir("autumn-harvest")+"background-1280.v1.webp",mobile:dir("autumn-harvest")+"background-mobile.v1.webp",fallback:dir("autumn-harvest")+"background-fallback.v1.jpg"},
   preview:dir("autumn-harvest")+"preview.v1.webp",decor:{divider:dir("autumn-harvest")+"decor/divider.v1.svg"}}
+,
+ "jungle":{configVersion:VERSION,
+  background:{desktop:dir("jungle")+"background.v1.webp",mid:dir("jungle")+"background-1280.v1.webp",mobile:dir("jungle")+"background-mobile.v1.webp",fallback:dir("jungle")+"background-fallback.v1.jpg"},
+  preview:dir("jungle")+"preview.v1.webp",decor:{divider:dir("jungle")+"decor/divider.v1.svg"}},
+ "ocean":{configVersion:VERSION,
+  background:{desktop:dir("ocean")+"background.v1.webp",mid:dir("ocean")+"background-1280.v1.webp",mobile:dir("ocean")+"background-mobile.v1.webp",fallback:dir("ocean")+"background-fallback.v1.jpg"},
+  preview:dir("ocean")+"preview.v1.webp",decor:{divider:dir("ocean")+"decor/divider.v1.svg"}},
+ "desert":{configVersion:VERSION,
+  background:{desktop:dir("desert")+"background.v1.webp",mid:dir("desert")+"background-1280.v1.webp",mobile:dir("desert")+"background-mobile.v1.webp",fallback:dir("desert")+"background-fallback.v1.jpg"},
+  preview:dir("desert")+"preview.v1.webp",decor:{divider:dir("desert")+"decor/divider.v1.svg"}},
+ "hel":{configVersion:VERSION,
+  background:{desktop:dir("hel")+"background.v1.webp",mid:dir("hel")+"background-1280.v1.webp",mobile:dir("hel")+"background-mobile.v1.webp",fallback:dir("hel")+"background-fallback.v1.jpg"},
+  preview:dir("hel")+"preview.v1.webp",decor:{divider:dir("hel")+"decor/divider.v1.svg"}}
 };
 
 var doc=typeof document!=="undefined"?document:null,win=typeof window!=="undefined"?window:null;
@@ -208,7 +231,7 @@ function stop(){if(state.off){try{state.off()}catch(_){}state.off=null}if(state.
 function scope(el,id){var t=THEMES[norm(id)].tokens,k;for(k in t)el.style.setProperty(k,t[k])}   // token-scope an element so it renders a theme without activating it
 function previewUrl(id){return known(id)?MANIFEST[id].preview:null}
 
-r.ThemeKit={VERSION:VERSION,BASE:BASE,THEMES:THEMES,MANIFEST:MANIFEST,ORDER:ORDER,known:known,norm:norm,list:function(){return ORDER.filter(known).map(function(i){return THEMES[i]})},
+r.ThemeKit={VERSION:VERSION,BASE:BASE,THEMES:THEMES,MANIFEST:MANIFEST,ORDER:ORDER,GROUPS:GROUPS,known:known,norm:norm,list:function(){return ORDER.filter(known).map(function(i){return THEMES[i]})},
  init:init,start:start,stop:stop,setActive:setActive,preview:preview,endPreview:endPreview,active:function(){return state.active},shown:function(){return state.shown},
  previewing:function(){return state.previewing},onChange:function(f){state.subs.push(f)},scope:scope,previewUrl:previewUrl,variantKeys:variantKeys,pick:pick,loadImg:loadImg,
  refresh:fetchActive,_state:state};
