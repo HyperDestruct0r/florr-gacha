@@ -72,7 +72,7 @@ var GROUPS=[
 
 // ---- centralized asset manifest. Paths are relative to the site root (the GitHub Pages origin). Nothing else in the app names an image path.
 // Versioned file names (.v1.) are the cache-busting scheme: changed artwork gets a NEW name, old names are never reused.
-function dir(id){return "assets/themes/"+id+"/"}
+function dir(id){return "assets/"+id+"/"}
 var MANIFEST={
  "default":{configVersion:VERSION,
   background:{desktop:"assets/bg.svg",mid:"assets/bg.svg",mobile:"assets/bg-mobile.svg",fallback:null},   // the original vector backdrop is kept (tiny, resolution independent)
