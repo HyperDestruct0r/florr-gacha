@@ -7,8 +7,8 @@
 // same rules again and is the authority; tests/trivia.test.js keeps the two in step.
 const SCHEMA_VERSION = 1;
 const DIFFICULTIES = ["easy", "medium", "hard", "expert"];
-// Keep identical to the rows seeded into public.trivia_categories (a test compares them).
-const DEFAULT_CATEGORIES = ["petals", "mobs", "biomes", "gameplay", "lore", "history", "community", "general", "test"];
+// Base seed plus additive category migrations (a test compares the combined registry).
+const DEFAULT_CATEGORIES = ["petals", "mobs", "biomes", "gameplay", "lore", "history", "community", "general", "test", "biomes_locations", "general_mechanics", "rarities_progression", "crafting_special", "history_misc"];
 const ID_RE = /^[A-Z][A-Z0-9]{1,15}-[0-9]{3,9}$/;
 const OPTION_ID_RE = /^[A-Za-z0-9_-]{1,16}$/;
 const SOURCE_KEYS = ["id", "title", "url", "description"];
@@ -32,6 +32,21 @@ function unwrap(value, key) {
     return { ok: true, list: value[key] };
   }
   return { ok: false, error: err("NOT_AN_ARRAY", "", `Expected a JSON array or an object with a "${key}" array.`) };
+}
+
+// The Admin Tools importer accepts the full-bank envelope used by trivia_questions_all.json.
+// Source metadata is intentionally not part of this upload contract.
+function unwrapQuestionBank(value) {
+  if (!isObj(value)) return { ok: false, error: err("QUESTION_BANK_INVALID", "", "Expected a question-bank object.") };
+  const allowed = ["version", "batch_id", "description", "question_count", "questions"];
+  const extra = Object.keys(value).filter((k) => !allowed.includes(k));
+  if (extra.length) return { ok: false, error: err("UNKNOWN_FIELD", "", `Unknown question-bank field(s): ${extra.join(", ")}`) };
+  if (value.version !== 1) return { ok: false, error: err("QUESTION_BANK_VERSION", "version", "Question-bank version must be 1.") };
+  if (!isStr(value.batch_id) || !value.batch_id.trim() || len(value.batch_id) > 80) return { ok: false, error: err("BATCH_ID_INVALID", "batch_id", "batch_id must be a non-empty string of at most 80 characters.") };
+  if ("description" in value && value.description !== null && (!isStr(value.description) || len(value.description) > 2000)) return { ok: false, error: err("DESCRIPTION_INVALID", "description", "description must be a string of at most 2,000 characters.") };
+  if (!Array.isArray(value.questions)) return { ok: false, error: err("NOT_AN_ARRAY", "questions", "questions must be an array.") };
+  if (!Number.isInteger(value.question_count) || value.question_count !== value.questions.length) return { ok: false, error: err("QUESTION_COUNT_MISMATCH", "question_count", `question_count must equal the number of questions (${value.questions.length}).`) };
+  return { ok: true, list: value.questions, metadata: { version: value.version, batch_id: value.batch_id, description: value.description || "", question_count: value.question_count } };
 }
 
 function parseJson(text, label) {
@@ -110,15 +125,14 @@ function validateBatch(opts) {
     if (!isStr(q.category) || !categories.has(q.category)) errors.push(err("UNKNOWN_CATEGORY", `${p}.category`, `Unknown category: ${q.category === undefined ? "(missing)" : q.category}`));
     if (!isStr(q.difficulty) || !DIFFICULTIES.includes(q.difficulty)) errors.push(err("UNKNOWN_DIFFICULTY", `${p}.difficulty`, "difficulty must be easy, medium, hard or expert."));
     if ("active" in q && typeof q.active !== "boolean") errors.push(err("ACTIVE_INVALID", `${p}.active`, "active must be true or false."));
-    if (!Array.isArray(q.source_ids)) errors.push(err("SOURCE_IDS_INVALID", `${p}.source_ids`, "source_ids must be an array (it may be empty)."));
-    else {
-      if (q.source_ids.length === 0) warnings.push(err("NO_SOURCES", `${p}.source_ids`, "Question has no sources."));
+    if (!Array.isArray(q.source_ids) && !(opts.allowMissingSourceIds && !("source_ids" in q))) errors.push(err("SOURCE_IDS_INVALID", `${p}.source_ids`, "source_ids must be an array (or may be omitted for question-bank imports)."));
+    else if (Array.isArray(q.source_ids)) {
       const once = new Set();
       for (const sid of q.source_ids) {
         if (!isStr(sid)) { errors.push(err("SOURCE_IDS_INVALID", `${p}.source_ids`, "source_ids must contain strings.")); continue; }
         if (once.has(sid)) { errors.push(err("DUPLICATE_SOURCE_REF", `${p}.source_ids`, `Source listed twice: ${sid}`)); continue; }
         once.add(sid);
-        if (!batchSources.has(sid) && !knownSources.has(sid)) errors.push(err("MISSING_SOURCE", `${p}.source_ids`, `Referenced source does not exist: ${sid}`));
+        if (!opts.ignoreMissingSources && !batchSources.has(sid) && !knownSources.has(sid)) errors.push(err("MISSING_SOURCE", `${p}.source_ids`, `Referenced source does not exist: ${sid}`));
       }
     }
   });
@@ -145,7 +159,7 @@ function validateBatch(opts) {
   return { ok: errors.length === 0, errors, warnings };
 }
 
-var api = { SCHEMA_VERSION, DIFFICULTIES, DEFAULT_CATEGORIES, ID_RE, OPTION_ID_RE, LIMITS, SIMILARITY_THRESHOLD, unwrap, parseJson, normalizeText, similarity, validateSources, optionsProblem, validateBatch };
+var api = { SCHEMA_VERSION, DIFFICULTIES, DEFAULT_CATEGORIES, ID_RE, OPTION_ID_RE, LIMITS, SIMILARITY_THRESHOLD, unwrap, unwrapQuestionBank, parseJson, normalizeText, similarity, validateSources, optionsProblem, validateBatch };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 else root.TriviaValidate = api;
 })(typeof window !== "undefined" ? window : globalThis);

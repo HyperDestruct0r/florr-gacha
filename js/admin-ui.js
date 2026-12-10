@@ -4,7 +4,7 @@
 // call. Hiding the menu entry or editing this script in DevTools grants nothing. All file-derived text is inserted as plain text nodes.
 (function(){
 var K=Kit,el=K.el,$=function(i){return document.getElementById(i)},AI=AdminImport;
-var S={perms:{is_admin:false,is_owner:false},checked:false,loading:false,qFile:null,sFile:null,qText:null,sText:null,busy:false,analysis:null,strict:false,result:null,showAll:false,built:false};
+var S={perms:{is_admin:false,is_owner:false},checked:false,loading:false,qFile:null,qText:null,busy:false,analysis:null,strict:false,result:null,showAll:false,built:false};
 var SHOW_LIMIT=40;
 
 function allowed(){return !!S.perms.is_admin}
@@ -19,7 +19,7 @@ function applyPermissions(){
  var page=$("admin");
  if(!S.perms.is_owner&&window.ThemeKit&&ThemeKit.previewing())ThemeKit.endPreview();
  if(allowed()){addNav()}
- else{removeNav();S.built=false;S.analysis=null;S.result=null;S.qText=S.sText=S.qFile=S.sFile=null;if(page){page.textContent=""}if(window.UIKit&&UIKit.current()==="admin")UIKit.show("gacha")}
+ else{removeNav();S.built=false;S.analysis=null;S.result=null;S.qText=S.qFile=null;if(page){page.textContent=""}if(window.UIKit&&UIKit.current()==="admin")UIKit.show("gacha")}
 }
 async function refresh(){
  if(!window.Cloud||!Cloud.isConfigured())return;
@@ -55,8 +55,8 @@ function render(){
 function fileRow(id,label,hint,which){
  var row=el("div","adm-file"),lab=el("label","",label);lab.setAttribute("for",id);
  var inp=document.createElement("input");inp.type="file";inp.id=id;inp.accept=".json,application/json";inp.disabled=S.busy;
- var held=which==="q"?S.qFile:S.sFile;if(held){try{var dt=new DataTransfer();dt.items.add(held);inp.files=dt.files}catch(_){}}
- inp.onchange=function(){var f=inp.files&&inp.files[0]||null;if(which==="q"){S.qFile=f;S.qText=null}else{S.sFile=f;S.sText=null}S.analysis=null;S.result=null;render();};
+ var held=S.qFile;if(held){try{var dt=new DataTransfer();dt.items.add(held);inp.files=dt.files}catch(_){}}
+ inp.onchange=function(){S.qFile=inp.files&&inp.files[0]||null;S.qText=null;S.analysis=null;S.result=null;render();};
  row.appendChild(lab);row.appendChild(inp);row.appendChild(el("span","note",hint));
  return row;
 }
@@ -64,10 +64,9 @@ function fileRow(id,label,hint,which){
 function importerPanel(){
  var p=el("div","panel adm-import");p.id="adminImporter";
  var ph=el("div","panel-head");ph.appendChild(el("h3","","Trivia Importer"));p.appendChild(ph);
- p.appendChild(el("p","note","Upload the questions.json and sources.json you generated. Files are checked here and by the server before anything is saved. Existing questions are never overwritten."));
- p.appendChild(fileRow("admQFile","questions.json","The question batch (optional if you only import sources).","q"));
- p.appendChild(fileRow("admSFile","sources.json","The sources the questions refer to (optional if they already exist).","s"));
- var bar=el("div","bar"),chk=el("button","primary","Check files");chk.type="button";chk.id="admCheck";chk.disabled=S.busy||(!S.qFile&&!S.sFile);chk.onclick=check;bar.appendChild(chk);
+ p.appendChild(el("p","note","Upload one complete trivia question-bank JSON file. Use the same envelope as trivia_questions_all.json: version, batch_id, description, question_count, and questions. Separate source files are not required; source references are optional and are linked only when their records already exist. Existing questions are never overwritten."));
+ p.appendChild(fileRow("admQFile","Question bank JSON","The complete question bank (one JSON file).","q"));
+ var bar=el("div","bar"),chk=el("button","primary","Check question bank");chk.type="button";chk.id="admCheck";chk.disabled=S.busy||!S.qFile;chk.onclick=check;bar.appendChild(chk);
  if(S.busy)bar.appendChild(K.spinner?K.spinner("Working…"):el("span","note","Working…"));
  p.appendChild(bar);
  var a=S.analysis;
@@ -81,13 +80,13 @@ function tile(label,value,cls){var t=el("div","adm-tile"+(cls?" "+cls:""));t.app
 function previewBox(a){
  var box=el("div","adm-preview");box.id="admPreview";
  if(a.fatal){var e=el("div","errbox");e.setAttribute("role","alert");e.appendChild(K.icon("alert"));e.appendChild(el("span","",a.fatal));box.appendChild(e);return box}
+ if(a.bankMetadata){box.appendChild(el("p","note","Bank: "+a.bankMetadata.batch_id+" · "+a.bankMetadata.question_count+" questions"+(a.bankMetadata.description?" · "+a.bankMetadata.description:"")));}
  var c=a.counts,grid=el("div","adm-tiles");
  grid.appendChild(tile("Questions detected",c.questionsDetected));
  grid.appendChild(tile("Valid questions",c.questionsValid,"good"));
  grid.appendChild(tile("Invalid questions",c.questionsInvalid,c.questionsInvalid?"bad":""));
  grid.appendChild(tile("Already in database (skipped)",c.questionsExisting));
  grid.appendChild(tile("New questions to import",c.questionsNew,"good"));
- grid.appendChild(tile("Sources: detected / new / existing / invalid",c.sourcesDetected+" / "+c.sourcesNew+" / "+c.sourcesExisting+" / "+c.sourcesInvalid,c.sourcesInvalid?"bad":""));
  box.appendChild(grid);
  if(a.existing.questions.length){var d=el("details","adm-det");d.appendChild(el("summary","","Questions that already exist and will be skipped ("+a.existing.questions.length+")"));d.appendChild(el("p","note",a.existing.questions.slice(0,200).join(", ")+(a.existing.questions.length>200?" …":"")));box.appendChild(d)}
  if(a.rejected.length){
@@ -103,7 +102,7 @@ function previewBox(a){
  // import controls
  var strict=el("label","adm-strict"),cb=document.createElement("input");cb.type="checkbox";cb.id="admStrict";cb.checked=S.strict;cb.disabled=S.busy;cb.onchange=function(){S.strict=cb.checked;render()};
  strict.appendChild(cb);strict.appendChild(el("span","","Strict: import nothing unless every record in the files is valid"));box.appendChild(strict);
- var plan=AI.importPlan(a,S.strict),bar=el("div","bar"),go=el("button","primary","Import "+(plan.allowed?plan.questions+" question"+(plan.questions===1?"":"s")+(plan.sources?" + "+plan.sources+" source"+(plan.sources===1?"":"s"):""):"…"));
+ var plan=AI.importPlan(a,S.strict),bar=el("div","bar"),go=el("button","primary","Import "+(plan.allowed?plan.questions+" question"+(plan.questions===1?"":"s"):"…"));
  go.type="button";go.id="admImport";go.disabled=S.busy||!plan.allowed;go.onclick=doImport;bar.appendChild(go);box.appendChild(bar);
  if(!plan.allowed)box.appendChild(el("p","note",plan.reason));
  else if(plan.rejected)box.appendChild(el("p","note",plan.rejected+" invalid record(s) will be left out and listed above. Valid records are saved together in one all-or-nothing step."));
@@ -116,8 +115,8 @@ function resultBox(r){
  var b=el("div");
  if(r.ok){
   b.appendChild(el("b","","Import finished"));
-  b.appendChild(el("p","","Imported: "+r.imported.questions+" question(s), "+r.imported.sources+" source(s)."));
-  b.appendChild(el("p","","Skipped (already in the database): "+r.skippedExisting.questions+" question(s), "+r.skippedExisting.sources+" source(s)."));
+  b.appendChild(el("p","","Imported: "+r.imported.questions+" question(s)."));
+  b.appendChild(el("p","","Skipped (already in the database): "+r.skippedExisting.questions+" question(s)."));
   b.appendChild(el("p","","Rejected (not imported, listed in the preview): "+r.rejected+" record(s)."));
  }else{b.appendChild(el("b","","Import not completed"));b.appendChild(el("p","",r.message))}
  box.appendChild(b);return box;
@@ -129,22 +128,22 @@ async function check(){
  if(S.busy||!allowed())return;
  S.busy=true;S.analysis=null;S.result=null;S.showAll=false;render();
  try{
-  S.qText=S.qFile?await readText(S.qFile):"";S.sText=S.sFile?await readText(S.sFile):"";
-  var q=AI.parseFile(S.qText,"questions","questions.json"),s=AI.parseFile(S.sText,"sources","sources.json"),bad=[q,s].filter(function(x){return !x.ok});
-  if(bad.length){S.analysis={fatal:bad.map(function(x){return x.error.message}).join(" "),rejected:[],warnings:[],detected:{},existing:{questions:[],sources:[]}}}
-  else S.analysis=await AI.analyze({sources:s.list,questions:q.list},Cloud.triviaImport);
+  S.qText=S.qFile?await readText(S.qFile):"";
+  var q=AI.parseQuestionBank(S.qText,"question-bank.json");
+  if(!q.ok){S.analysis={fatal:q.error.message,rejected:[],warnings:[],detected:{},existing:{questions:[],sources:[]}}}
+  else {S.analysis=await AI.analyze({sources:[],questions:q.questions,questionBank:true},Cloud.triviaImport);S.analysis.bankMetadata=q.metadata;}
  }catch(e){S.analysis={fatal:(e&&e.message)||"The files could not be checked.",rejected:[],warnings:[],detected:{},existing:{questions:[],sources:[]}}}
  S.busy=false;render();
 }
 async function doImport(){
  if(S.busy||!allowed()||!S.analysis)return;
  var plan=AI.importPlan(S.analysis,S.strict);if(!plan.allowed)return;
- var msg="Import "+plan.questions+" new question(s) and "+plan.sources+" new source(s)? "+(plan.rejected?plan.rejected+" invalid record(s) will be left out. ":"")+"Existing records are not changed. This cannot be undone from this page.";
+ var msg="Import "+plan.questions+" new question(s)? "+(plan.rejected?plan.rejected+" invalid record(s) will be left out. ":"")+"Existing records are not changed. This cannot be undone from this page.";
  var yes=await K.confirm(msg,{title:"Import Trivia",confirmLabel:"Import"});if(!yes)return;
  S.busy=true;render();
  var r=await AI.runImport(S.analysis,Cloud.triviaImport);
  S.busy=false;S.result=r;
- if(r.ok){K.toast("Imported "+r.imported.questions+" question(s).","success");S.analysis=null;S.qFile=S.sFile=null;S.qText=S.sText=null}
+ if(r.ok){K.toast("Imported "+r.imported.questions+" question(s).","success");S.analysis=null;S.qFile=null;S.qText=null}
  else K.toast("Import not completed. Nothing was changed.","error");
  render();
 }

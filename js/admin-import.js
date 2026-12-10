@@ -1,4 +1,4 @@
-// Pass 2.1 — Trivia Importer logic (pure; no DOM). Used by js/admin-ui.js in the browser and by tests/pass21.test.js in Node.
+// Pass 2.2.1 — Trivia Importer logic (pure; no DOM). Used by js/admin-ui.js in the browser and by tests/pass21.test.js in Node.
 // It adds NO new rules: structure is checked with the SAME validator the Edge Function uses (js/trivia-validate-browser.js, generated from
 // supabase/functions/_shared/trivia-validate.mjs), and everything that depends on the database (existing questions/sources, categories,
 // content conflicts) is decided by the server through a dry run of the existing trivia-import Edge Function. Import mode is always "insert":
@@ -6,10 +6,20 @@
 (function (root) {
   var V = (typeof module !== "undefined" && module.exports && typeof require === "function") ? require("./trivia-validate-browser.js") : root.TriviaValidate;
   var MAX_FILE_BYTES = 4 * 1024 * 1024;      // per file; the Edge Function refuses requests above 8 MB
-  var MAX_RECORDS = V.LIMITS.batch;          // 5,000 sources + questions in one import (same limit as server and database)
+  var MAX_RECORDS = V.LIMITS.batch;          // 5,000 questions in one import for the website flow (same limit as server and database)
   var MAX_ROUNDS = 8;
   // These two depend on the live database, which the browser cannot read: the server dry run decides them.
   var DEFERRED = { MISSING_SOURCE: 1, UNKNOWN_CATEGORY: 1 };
+
+  function parseQuestionBank(text, label) {
+    if (text === null || text === undefined || String(text).trim() === "") return { ok: false, error: { code: "EMPTY_FILE", path: label || "questions.json", message: "Choose a question-bank JSON file." } };
+    if (String(text).length > MAX_FILE_BYTES) return { ok: false, error: { code: "FILE_TOO_LARGE", path: label || "questions.json", message: "The question bank is larger than 4 MB." } };
+    var p = V.parseJson(text, label || "questions.json");
+    if (!p.ok) return { ok: false, error: p.error };
+    var u = V.unwrapQuestionBank(p.value);
+    if (!u.ok) { u.error.path = u.error.path ? (label || "questions.json") + "." + u.error.path : (label || "questions.json"); return { ok: false, error: u.error }; }
+    return { ok: true, questions: u.list, metadata: u.metadata, provided: true };
+  }
 
   function parseFile(text, key, label) {
     if (text === null || text === undefined || String(text).trim() === "") return { ok: true, list: [], provided: false };
@@ -32,8 +42,8 @@
   }
 
   // Local structural check with the shared validator. Returns the rejected records and any whole-batch problems.
-  function localCheck(sources, questions) {
-    var r = V.validateBatch({ sources: sources, questions: questions, isTest: false });
+  function localCheck(sources, questions, questionBank) {
+    var r = V.validateBatch({ sources: sources, questions: questions, isTest: false, ignoreMissingSources: questionBank === true, allowMissingSourceIds: questionBank === true });
     var rejected = { sources: {}, questions: {} }, fatal = [];
     r.errors.forEach(function (e) {
       if (DEFERRED[e.code]) return;
@@ -46,12 +56,12 @@
 
   // dryRunFn(payload) -> Promise<{status:number, body:object}>  (the Edge Function call; injected so tests can simulate the server)
   async function analyze(input, dryRunFn) {
-    var sources = input.sources || [], questions = input.questions || [];
-    var out = { detected: { sources: sources.length, questions: questions.length }, rejected: [], warnings: [], fatal: null, existing: { questions: [], sources: [] },
+    var sources = input.sources || [], questions = input.questions || [], questionBank = input.questionBank === true;
+    var out = { questionBank: questionBank, detected: { sources: sources.length, questions: questions.length }, rejected: [], warnings: [], fatal: null, existing: { questions: [], sources: [] },
                 send: { sources: [], questions: [] }, counts: null, serverSummary: null };
     if (!sources.length && !questions.length) { out.fatal = "Nothing to import: both files are empty."; return out; }
     if (sources.length + questions.length > MAX_RECORDS) { out.fatal = "Too many records (" + (sources.length + questions.length) + "). An import may contain at most " + MAX_RECORDS + " sources and questions combined. Split the files."; return out; }
-    var local = localCheck(sources, questions);
+    var local = localCheck(sources, questions, questionBank);
     if (local.fatal.length) { out.fatal = local.fatal.map(function (e) { return e.message; }).join(" "); return out; }
     out.warnings = local.warnings.slice();
     var rej = { sources: {}, questions: {} };
@@ -69,7 +79,7 @@
       out.send = { sources: kS.map(function (i) { return sources[i]; }), questions: kQ.map(function (i) { return questions[i]; }) };
       if (!kS.length && !kQ.length) { body = null; break; }
       var res;
-      try { res = await dryRunFn({ sources: out.send.sources, questions: out.send.questions, mode: "insert", dryRun: true }); }
+      try { res = await dryRunFn({ sources: out.send.sources, questions: out.send.questions, mode: "insert", dryRun: true, questionBank: questionBank }); }
       catch (e) { out.fatal = "Could not reach the import service: " + ((e && e.message) || e); return finish(out, rej, null); }
       status = res.status; body = res.body || {};
       if (body.ok === true) break;
@@ -139,7 +149,7 @@
     var plan = importPlan(a, false);
     if (!plan.allowed) return { ok: false, kind: "blocked", message: plan.reason };
     var res;
-    try { res = await importFn({ sources: a.send.sources, questions: a.send.questions, mode: "insert", dryRun: false }); }
+    try { res = await importFn({ sources: a.send.sources, questions: a.send.questions, mode: "insert", dryRun: false, questionBank: a.questionBank === true }); }
     catch (e) { return { ok: false, kind: "network", message: "The connection failed before a result arrived. The import may or may not have completed: run Check files again; anything already imported will show as \"already in the database\"." }; }
     var b = res.body || {};
     if (b.ok === true) {
@@ -151,6 +161,6 @@
     return { ok: false, kind: "server", status: res.status, message: msg + " Nothing was changed.", rolledBack: b.rolled_back === true };
   }
 
-  var api = { parseFile: parseFile, localCheck: localCheck, analyze: analyze, importPlan: importPlan, runImport: runImport, where: where, MAX_RECORDS: MAX_RECORDS, MAX_FILE_BYTES: MAX_FILE_BYTES, DEFERRED: DEFERRED };
+  var api = { parseFile: parseFile, parseQuestionBank: parseQuestionBank, localCheck: localCheck, analyze: analyze, importPlan: importPlan, runImport: runImport, where: where, MAX_RECORDS: MAX_RECORDS, MAX_FILE_BYTES: MAX_FILE_BYTES, DEFERRED: DEFERRED };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AdminImport = api;
 })(typeof window !== "undefined" ? window : globalThis);
