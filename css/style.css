@@ -316,3 +316,13 @@ html:not([data-theme=default]) .page-head{background:var(--side-bg);border:1px s
 html:not([data-theme=default]) .page-head h1,html:not([data-theme=default]) .page-head .sub{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 html:not([data-theme=default]) .empty,html:not([data-theme=default]) .loading,html:not([data-theme=default]) .subtabs{background:var(--side-bg);border:1px solid var(--line);border-radius:var(--r-l)}
 html:not([data-theme=default]) .subtabs{padding:4px 6px;width:fit-content;max-width:100%}
+
+/* Pass 2.2.3 — Theme Manager categories */
+.thm-category{margin-top:22px;padding:14px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--side-bg)}
+.thm-category:first-of-type{margin-top:14px}
+.thm-category-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.thm-category-head h4{font:800 16px var(--display);margin:0;color:var(--t)}
+.thm-category-head p{margin:0;font-size:12px}
+.thm-category[data-category=biomes]{border-color:rgba(112,190,150,.34);background:linear-gradient(135deg,rgba(18,53,42,.56),var(--side-bg) 55%)}
+.thm-category .thm-grid{margin:0}
+@media(max-width:560px){.thm-category{padding:10px;margin-top:14px}.thm-category-head{gap:4px;display:grid}}
