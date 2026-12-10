@@ -36,13 +36,29 @@ var THEMES={
   "--hover":"#33567a","--on-text":"#e6f6ff","--ph":"#8aa1ba","--sheen":"rgba(110,160,210,.22)","--top-bg":"rgba(9,20,36,.94)","--side-bg":"rgba(14,29,48,.80)","--nav-bg":"#0b1626",
   "--scrim":"rgba(4,10,20,.86)","--tip-bg":"#07111e","--shadow":"0 6px 18px rgba(2,6,16,.42)","--r-l":"14px","--r-m":"11px",
   "--veil":"radial-gradient(ellipse at 50% 45%,rgba(6,14,30,.34),rgba(6,14,30,.08) 72%),linear-gradient(180deg,rgba(6,14,30,.18),rgba(6,14,30,0) 30%)",
-  "--bg-fallback":"linear-gradient(180deg,#0b1d3c 0%,#2f6296 45%,#9fcce6 60%,#bcd6ec 100%)"})}
+  "--bg-fallback":"linear-gradient(180deg,#0b1d3c 0%,#2f6296 45%,#9fcce6 60%,#bcd6ec 100%)"})},
+ "christmas-new-year":{id:"christmas-new-year",name:"Christmas / New Year",description:"A festive winter village beneath the aurora, with glowing cottages, decorated evergreens and New Year's fireworks.",tokens:T({
+  "--bg":"#091626","--bg2":"#10263c","--p":"#132a40","--p2":"#1d3a52","--cy":"#a3e2ff","--cy-d":"#67c5ed","--t":"#f2f8ff","--m":"#b4cadb",
+  "--line":"rgba(177,219,242,.18)","--line2":"rgba(177,219,242,.30)","--hi":"#ffd98b","--hi-rgb":"255,217,139","--hi-ink":"#35200a","--cy-rgb":"163,226,255",
+  "--acc-hi":"#a8e5ff","--acc-lo":"#65c3ec","--acc-hi2":"#c2efff","--acc-lo2":"#83d1f3","--acc-edge":"#e0f7ff","--acc-ink":"#082336","--acc-deep":"#397ca0","--av2":"#3b83a8",
+  "--hover":"#355a76","--on-text":"#e0f5ff","--ph":"#91adbf","--sheen":"rgba(100,160,200,.22)","--top-bg":"rgba(8,21,36,.94)","--side-bg":"rgba(13,31,50,.82)","--nav-bg":"#091626",
+  "--scrim":"rgba(3,10,20,.86)","--tip-bg":"#06101d","--shadow":"0 6px 18px rgba(2,7,16,.42)","--r-l":"17px","--r-m":"12px",
+  "--veil":"radial-gradient(ellipse at 50% 42%,rgba(3,12,24,.42),rgba(3,12,24,.12) 72%),linear-gradient(180deg,rgba(3,12,24,.24),rgba(3,12,24,0) 32%)",
+  "--bg-fallback":"linear-gradient(180deg,#07152a 0%,#173b61 48%,#244c68 100%)"})},
+ "autumn-harvest":{id:"autumn-harvest",name:"Autumn / Harvest",description:"An enchanted harvest path framed by amber foliage, copper leaves and the warm light of late autumn.",tokens:T({
+  "--bg":"#1c160f","--bg2":"#2b2015","--p":"#3a2a1b","--p2":"#4a3622","--cy":"#ffd08a","--cy-d":"#e5a653","--t":"#fff5e8","--m":"#d0b99e",
+  "--line":"rgba(238,190,126,.18)","--line2":"rgba(238,190,126,.30)","--hi":"#ffd27d","--hi-rgb":"255,210,125","--hi-ink":"#35200a","--cy-rgb":"255,208,138",
+  "--acc-hi":"#f5c879","--acc-lo":"#d98b36","--acc-hi2":"#ffdda0","--acc-lo2":"#e8a34d","--acc-edge":"#ffe2a8","--acc-ink":"#2c1907","--acc-deep":"#92551f","--av2":"#a7652d",
+  "--hover":"#63472c","--on-text":"#ffebd0","--ph":"#b99d7f","--sheen":"rgba(180,112,45,.22)","--top-bg":"rgba(28,22,15,.95)","--side-bg":"rgba(43,32,21,.84)","--nav-bg":"#1c160f",
+  "--scrim":"rgba(12,8,4,.86)","--tip-bg":"#171008","--shadow":"0 6px 18px rgba(10,5,1,.42)","--r-l":"18px","--r-m":"13px",
+  "--veil":"radial-gradient(ellipse at 50% 42%,rgba(30,17,7,.38),rgba(30,17,7,.12) 72%),linear-gradient(180deg,rgba(30,17,7,.24),rgba(30,17,7,0) 32%)",
+  "--bg-fallback":"linear-gradient(180deg,#49301a 0%,#93602c 48%,#3d2818 100%)"})}
 };
-var ORDER=["default","garden","winter"];
+var ORDER=["default","garden","winter","christmas-new-year","autumn-harvest"];
 
 // ---- centralized asset manifest. Paths are relative to the site root (the GitHub Pages origin). Nothing else in the app names an image path.
 // Versioned file names (.v1.) are the cache-busting scheme: changed artwork gets a NEW name, old names are never reused.
-function dir(id){return "assets/"+id+"/"}
+function dir(id){return "assets/themes/"+id+"/"}
 var MANIFEST={
  "default":{configVersion:VERSION,
   background:{desktop:"assets/bg.svg",mid:"assets/bg.svg",mobile:"assets/bg-mobile.svg",fallback:null},   // the original vector backdrop is kept (tiny, resolution independent)
@@ -52,7 +68,13 @@ var MANIFEST={
   preview:dir("garden")+"preview.v1.webp",decor:{divider:dir("garden")+"decor/divider.v1.svg"}},
  "winter":{configVersion:VERSION,
   background:{desktop:dir("winter")+"background.v1.webp",mid:dir("winter")+"background-1280.v1.webp",mobile:dir("winter")+"background-mobile.v1.webp",fallback:dir("winter")+"background-fallback.v1.jpg"},
-  preview:dir("winter")+"preview.v1.webp",decor:{divider:dir("winter")+"decor/divider.v1.svg"}}
+  preview:dir("winter")+"preview.v1.webp",decor:{divider:dir("winter")+"decor/divider.v1.svg"}},
+ "christmas-new-year":{configVersion:VERSION,
+  background:{desktop:dir("christmas-new-year")+"background.v1.webp",mid:dir("christmas-new-year")+"background-1280.v1.webp",mobile:dir("christmas-new-year")+"background-mobile.v1.webp",fallback:dir("christmas-new-year")+"background-fallback.v1.jpg"},
+  preview:dir("christmas-new-year")+"preview.v1.webp",decor:{divider:dir("christmas-new-year")+"decor/divider.v1.svg"}},
+ "autumn-harvest":{configVersion:VERSION,
+  background:{desktop:dir("autumn-harvest")+"background.v1.webp",mid:dir("autumn-harvest")+"background-1280.v1.webp",mobile:dir("autumn-harvest")+"background-mobile.v1.webp",fallback:dir("autumn-harvest")+"background-fallback.v1.jpg"},
+  preview:dir("autumn-harvest")+"preview.v1.webp",decor:{divider:dir("autumn-harvest")+"decor/divider.v1.svg"}}
 };
 
 var doc=typeof document!=="undefined"?document:null,win=typeof window!=="undefined"?window:null;
