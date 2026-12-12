@@ -53,9 +53,11 @@ function create(host,opts){
   S.n=a.n}
 
  function layout(){var R=arena.clientWidth*0.36;return R}
- function placePetals(group,survIds){
+ function placePetals(group,survIds,multipliers){
   var pos=X.ringPositions(5,36),nodes=[];
-  group.forEach(function(f,i){var p=petal(f,survIds.indexOf(f.cardId)>=0?"surv":"");p.style.left=(50+pos[i].x)+"%";p.style.top=(50+pos[i].y)+"%";p.setAttribute("data-angle",String(pos[i].angle));ring.appendChild(p);nodes.push(p)});
+  group.forEach(function(f,i){var p=petal(f,survIds.indexOf(f.cardId)>=0?"surv":"");p.style.left=(50+pos[i].x)+"%";p.style.top=(50+pos[i].y)+"%";p.setAttribute("data-angle",String(pos[i].angle));
+   if(multipliers){var badge=el("span","ca-multiplier","×"+multipliers[i]);badge.setAttribute("aria-label",multipliers[i]+" petals represented");p.appendChild(badge)}
+   ring.appendChild(p);nodes.push(p)});
   return nodes}
  function spin(tl){
   var nodes=Array.prototype.slice.call(ring.querySelectorAll(".ca-pi")),T=tl.spinTurns*360,phases=[["spin-slow",tl.spinSlow,90,"linear"],["spin-accel",tl.spinAccel,T*0.25,"ease-in"],["spin-fast",tl.spinFast,T*0.5-90,"linear"],["spin-decel",tl.spinDecel,T*0.25,"ease-out"]],acc=0;
@@ -125,21 +127,38 @@ function create(host,opts){
 
  function play(result,o){
   o=o||{};if(running)return Promise.resolve();running=true;skipped=false;log.length=0;
-  var attempts=result.attempts||[],total=attempts.length;
-  S={n:0,total:total,succ:0,fail:0,dead:0,origLeft:result.summary?result.summary.requested:0,survivors:[]};setHud();msg.textContent="";
+  var attempts=result.attempts||[],sm=result.summary||{},total=Number(sm.requested)||0,first=attempts[0];
+  S={n:Number(sm.attempts)||attempts.length,total:Number(sm.attempts)||attempts.length,succ:Number(sm.successes)||0,fail:Number(sm.failures)||0,dead:Number(sm.destroyed)||0,origLeft:Number(sm.leftovers)||0,survivors:[]};
+  title.textContent="Crafting "+total.toLocaleString()+" petals";
+  fill.style.width="100%";bar.setAttribute("aria-valuenow","100");
+  stats.textContent="";[["✔ "+S.succ,"ok"],["✖ "+S.fail,"bad"],["Destroyed "+S.dead,""],["Left over "+S.origLeft,""]].forEach(function(v){stats.appendChild(el("span",v[1],v[0]))});
+  poolCount.textContent=S.origLeft+" unused";poolSurv.innerHTML="";msg.textContent="";
+  if(!first||!first.inputs||first.inputs.length!==5||mode==="instant"||!canAnimate()){
+   clearArena();msg.textContent="Done: "+sm.successes+" succeeded, "+sm.failures+" failed, "+sm.destroyed+" destroyed, "+sm.leftovers+" left over.";
+   running=false;if(o.onDone)o.onDone();return Promise.resolve()
+  }
+  var multipliers=X.quantityMultipliers(total);
+  var tl=X.animTimeline(mode,reduced()),nodes;
+  clearArena();nodes=placePetals(first.inputs,[],multipliers);
+  if(r.Sfx)Sfx.play("click");
   var chain=Promise.resolve();
-  attempts.forEach(function(a,i){chain=chain.then(function(){
-   if(destroyed)return;
-   if(skipped){absorb(a);return}
-   var m=(!canAnimate())?"instant":X.modeForAttempt(mode,i,total);
-   if(m!==mode&&i===LIM.fullAttempts&&total>LIM.fullAttempts+2)msg.textContent="Large operation: the remaining attempts are sped up. Press Skip to jump to the results.";
-   return playAttempt(a,m,total,i).then(function(){if(skipped)absorb(a)})})});
+  if(tl.reduced){
+   log.push("reduced-fade");nodes.forEach(function(n){anim(n,[{opacity:0},{opacity:1}],{duration:tl.reveal})});
+   chain=wait(tl.reveal+tl.gap);
+  }else{
+   chain=Promise.resolve().then(function(){log.push("enter");nodes.forEach(function(n,i){anim(n,[{transform:"translate(-50%,-50%) translate(0,210%) scale(.35)",opacity:0},{transform:"translate(-50%,-50%) translate(0,0) scale(1)",opacity:1}],{duration:tl.enter,delay:i*Math.round(tl.enter/12),easing:"cubic-bezier(.2,.8,.3,1)"})});return wait(tl.enter+Math.round(tl.enter/3))})
+    .then(function(){if(skipped)return;log.push("glow");return anim(glow,[{opacity:0,transform:"translate(-50%,-50%) scale(.4)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],{duration:tl.glow})})
+    .then(function(){if(skipped)return;return spin(tl)})
+    .then(function(){if(skipped)return;log.push("pause");return wait(tl.pause)})
+    .then(function(){if(skipped)return;log.push("aggregate-reveal");var R=layout(),pos=X.ringPositions(5,1),jobs=[];nodes.forEach(function(n,i){jobs.push(anim(n,[{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) translate("+(-pos[i].x*R)+"px,"+(-pos[i].y*R)+"px) scale(.2)",opacity:0}],{duration:Math.round(tl.reveal*.65),easing:"ease-in"}))});return Promise.all(jobs).then(function(){if(skipped)return;return anim(flash,[{opacity:0,transform:"translate(-50%,-50%) scale(.3)"},{opacity:.9,transform:"translate(-50%,-50%) scale(1.1)",offset:.35},{opacity:0,transform:"translate(-50%,-50%) scale(1.6)"}],{duration:Math.round(tl.reveal*.6)})})})
+    .then(function(){return wait(tl.gap)});
+  }
   return chain.then(function(){
-   clearArena();S.n=total;setHud();
-      var sm=result.summary||{};
+   clearArena();title.textContent="Crafting complete";
    msg.textContent=(skipped?"Skipped — ":"")+"Done: "+sm.successes+" succeeded, "+sm.failures+" failed, "+sm.destroyed+" destroyed, "+sm.leftovers+" left over.";
    running=false;if(o.onDone)o.onDone()
-  })}
+  }).catch(function(){running=false;throw new Error("Craft animation failed")})
+ }
  function skip(){if(!running)return;skipped=true;running_anims.forEach(function(a){try{a.finish()}catch(_){}});skipWaiters.slice().forEach(function(f){f()})}
  return{el:root,play:play,skip:skip,setMode:function(m){if(MODES.indexOf(m)>=0)mode=m},getMode:function(){return mode},isRunning:function(){return running},log:log,destroy:function(){destroyed=true;skipped=true;skip();if(root.parentNode)root.parentNode.removeChild(root)}}
 }

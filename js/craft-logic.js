@@ -72,6 +72,8 @@ function animTimeline(mode,reduced){
 // Long operations: only the first attempts get the full presentation; the rest are fast-forwarded so a 200-attempt craft is not a 10-minute animation.
 var ANIM_LIMITS={fullAttempts:8,fastAttempts:25,maxParticles:12,maxStageNodes:40};
 function modeForAttempt(mode,index,total){if(mode==="instant")return"instant";if(total<=ANIM_LIMITS.fullAttempts+2)return mode;if(index<ANIM_LIMITS.fullAttempts)return mode;if(index<ANIM_LIMITS.fastAttempts)return"fast";return"instant"}
+// Distribute a submitted input quantity across the five animated positions, left-to-right.
+function quantityMultipliers(quantity){quantity=Math.max(0,Math.floor(Number(quantity)||0));var base=Math.floor(quantity/5),remainder=quantity%5;return[0,1,2,3,4].map(function(i){return base+(i<remainder?1:0)})}
 // Five petals evenly spaced on a circle (angles in degrees, first at the top, clockwise) -> [{angle,x,y}] (unit circle * radius).
 function ringPositions(n,radius){n=n||5;radius=radius===undefined?1:radius;var out=[];for(var i=0;i<n;i++){var a=i*360/n,r=(a-90)*Math.PI/180;out.push({angle:a,x:+(Math.cos(r)*radius).toFixed(4),y:+(Math.sin(r)*radius).toFixed(4)})}return out}
 // Defensive client check of a server result's accounting (never changes the result; only flags a malformed response).
@@ -83,6 +85,6 @@ function checkResult(res){
 
 var API={GRID_RARITIES:GRID_RARITIES,gridRarities:gridRarities,buildGrid:buildGrid,validateQuantity:validateQuantity,shortcut:shortcut,
  queueKey:queueKey,queueReserved:queueReserved,queueTotal:queueTotal,queueAdd:queueAdd,queueRemoveOne:queueRemoveOne,queueRemoveEntry:queueRemoveEntry,queueReconcile:queueReconcile,
- ANIM_MODES:ANIM_MODES,animTimeline:animTimeline,ANIM_LIMITS:ANIM_LIMITS,modeForAttempt:modeForAttempt,ringPositions:ringPositions,checkResult:checkResult};
+ ANIM_MODES:ANIM_MODES,animTimeline:animTimeline,ANIM_LIMITS:ANIM_LIMITS,modeForAttempt:modeForAttempt,quantityMultipliers:quantityMultipliers,ringPositions:ringPositions,checkResult:checkResult};
 if(typeof module!=="undefined"&&module.exports)module.exports=API;else root.CraftLogic=API;
 })(typeof window!=="undefined"?window:this);
