@@ -6,9 +6,11 @@ var LB={
  value:{label:"Collection Value",desc:"Total score of the cards you currently own.",main:function(r){return[fmt(r.score),"points"]}},
  cards:{label:"Total Cards",desc:"Number of cards currently owned.",main:function(r){return[fmt(r.total_cards),"cards"]}},
  unique:{label:"Unique Collection",desc:"Number of Unique cards currently owned.",main:function(r){return[fmt(r.unique_cards),"Unique"]}},
- completion:{label:"Collection Completion",desc:"Distinct petal-rarity combinations owned (duplicates and finishes count once).",main:function(r){return[fmt(r.distinct_combos),"pairs"]}}};
+ level:{label:"Player Level",desc:"Level and total XP. Ties go to whoever reached that XP first.",main:function(r){return["Level "+fmt(r.level),fmtXpT(r.xp_tenths)+" XP"]}},
+completion:{label:"Collection Completion",desc:"Distinct petal-rarity combinations owned (duplicates and finishes count once).",main:function(r){return[fmt(r.distinct_combos),"pairs"]}}};
 var cat="value",offset=0,total=0,seq=0,myName=null,pageSize=C.leaderboard.pageSize;
 function fmt(n){return Number(n).toLocaleString("en-US")}
+function fmtXpT(t){return window.Progression?Progression.fmtXp(t):String(Math.floor(t/10))}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function cloudOn(){return window.Cloud&&Cloud.isConfigured()}
 
@@ -30,9 +32,9 @@ async function checkSession(session){
 
 // ---------------- leaderboards ----------------
 function tabs(){var t=$("lbTabs");t.innerHTML="";C.leaderboard.categories.forEach(function(k){var b=el("button",k===cat?"on":"",LB[k].label);b.type="button";b.setAttribute("role","tab");b.onclick=function(){cat=k;offset=0;tabs();loadLb()};t.appendChild(b)});$("lbDesc").textContent=LB[cat].desc}
-function openPlayer(name){location.hash="#player/"+encodeURIComponent(name)}
-function subStats(r){var w=el("div","lb-sub");[["Score",r.score],["Cards",r.total_cards],["Unique",r.unique_cards],["Pairs",r.distinct_combos]].forEach(function(x){var sp=el("span","");sp.appendChild(el("i","",x[0]));sp.appendChild(document.createTextNode(" "+fmt(x[1])));w.appendChild(sp)});return w}
-function podiumTile(r,place){var d=el("div","pod p"+place);d.tabIndex=0;d.setAttribute("role","link");d.appendChild(el("div","pod-medal","#"+place));d.appendChild(el("div","pod-name",r.username));var m=LB[cat].main(r);d.appendChild(el("div","pod-main",m[0]));d.appendChild(el("div","pod-unit",m[1]));d.appendChild(subStats(r));d.onclick=function(){openPlayer(r.username)};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(r.username)}};return d}
+function openPlayer(name,publicId){location.hash="#player/"+(publicId||encodeURIComponent(name))}
+function subStats(r){var w=el("div","lb-sub");if(r.level!==undefined&&r.public_id){var sp0=el("span","");sp0.appendChild(el("i","","Total XP"));sp0.appendChild(document.createTextNode(" "+fmtXpT(r.xp_tenths)));w.appendChild(sp0);return w}[["Score",r.score],["Cards",r.total_cards],["Unique",r.unique_cards],["Pairs",r.distinct_combos]].forEach(function(x){var sp=el("span","");sp.appendChild(el("i","",x[0]));sp.appendChild(document.createTextNode(" "+fmt(x[1])));w.appendChild(sp)});return w}
+function podiumTile(r,place){var d=el("div","pod p"+place);d.tabIndex=0;d.setAttribute("role","link");d.appendChild(el("div","pod-medal","#"+place));d.appendChild(el("div","pod-name",r.username));var m=LB[cat].main(r);d.appendChild(el("div","pod-main",m[0]));d.appendChild(el("div","pod-unit",m[1]));d.appendChild(subStats(r));d.onclick=function(){openPlayer(r.username,r.public_id)};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(r.username,r.public_id)}};return d}
 function row(r){
  var d=el("div","lb-row"+(myName&&r.username.toLowerCase()===myName.toLowerCase()?" me":""));d.tabIndex=0;d.setAttribute("role","link");
  var m=LB[cat].main(r);d.appendChild(el("div","lb-rank","#"+fmt(r.rank)));d.appendChild(el("div","lb-name",r.username));d.appendChild(el("div","lb-main",m[0]+" "+m[1]));
@@ -42,7 +44,7 @@ async function loadLb(){
  var my=++seq,box=$("lbList");box.innerHTML="";box.appendChild(Kit.spinner("Loading leaderboard…"));$("lbPrev").disabled=$("lbNext").disabled=true;
  if(!cloudOn()){box.innerHTML="";box.appendChild(Kit.errorBox("Supabase is not configured."));return}
  try{
-  var rows=await Cloud.loadLeaderboard(cat,pageSize,offset);if(my!==seq)return;
+  var rows;if(cat==="level"){var lv=await Cloud.levelLeaderboard(pageSize,offset);rows=(lv.players||[]).map(function(x){x.total_players=lv.total;return x})}else rows=await Cloud.loadLeaderboard(cat,pageSize,offset);if(my!==seq)return;
   box.innerHTML="";total=rows.length?Number(rows[0].total_players):0;
   if(!rows.length){box.appendChild(el("p","note",offset?"No more players.":"No players on the leaderboard yet."))}
   var pod=$("lbPodium"),rest=rows;pod.innerHTML="";pod.hidden=true;
@@ -54,7 +56,7 @@ async function loadLb(){
  loadMine(my)}
 async function loadMine(my){
  var m=$("lbMine");m.hidden=true;if(!isSigned||!myName)return;
- try{var e=await Cloud.loadMyLeaderboardEntry(cat);if(my!==seq||!e)return;m.hidden=false;m.innerHTML="";var w=el("div","lb-mine");w.appendChild(el("b","","Your rank: #"+fmt(e.rank)+" of "+fmt(e.total_players)));var mm=LB[cat].main(e);w.appendChild(el("span","",e.username+" · "+mm[0]+" "+mm[1]));var b=el("button","","View my profile");b.type="button";b.onclick=function(){openPlayer(e.username)};w.appendChild(b);m.appendChild(w)}catch(_){}}
+ try{var e;if(cat==="level"){var mp=await Cloud.getMyProgression(),lt=await Cloud.levelLeaderboard(1,0);e={rank:mp.rank,total_players:lt.total,username:myName,level:mp.level,xp_tenths:mp.xp_tenths,public_id:mp.public_id}}else e=await Cloud.loadMyLeaderboardEntry(cat);if(my!==seq||!e)return;m.hidden=false;m.innerHTML="";var w=el("div","lb-mine");w.appendChild(el("b","","Your rank: #"+fmt(e.rank)+" of "+fmt(e.total_players)));var mm=LB[cat].main(e);w.appendChild(el("span","",e.username+" · "+mm[0]+" "+mm[1]));var b=el("button","","View my profile");b.type="button";b.onclick=function(){openPlayer(e.username,e.public_id)};w.appendChild(b);m.appendChild(w)}catch(_){}}
 async function doSearch(){
  var q=$("lbSearch").value.trim(),out=$("lbSearchResults");out.innerHTML="";if(!q)return;
  try{var r=await Cloud.searchPlayers(q);if(!r.length)out.appendChild(el("span","note","No players found."));r.forEach(function(x){var b=el("button","",x.username);b.type="button";b.onclick=function(){openPlayer(x.username)};out.appendChild(b)})}catch(e){out.appendChild(el("span","note lb-err",e.message))}}
@@ -75,17 +77,17 @@ async function showProfile(name){
   var rc=el("div","panel"),g3=el("div","rar-grid");rc.appendChild(el("h3","","Cards by rarity"));
   C.scoring.rarityOrder.slice().reverse().forEach(function(r){var d=el("div","",r);d.style.setProperty("--c",C.colors[r]||"#999");d.appendChild(el("b","",fmt((p.rarity_counts||{})[r]||0)));g3.appendChild(d)});rc.appendChild(g3);body.appendChild(rc);
  }catch(e){body.innerHTML="";var pn=el("div","panel lb-err","Could not load profile: "+e.message);body.appendChild(pn)}}
-function route(){var m=/^#player\/(.+)$/.exec(location.hash);if(m){try{showProfile(decodeURIComponent(m[1]))}catch(_){}}}
+function route(){var m=/^#\/?player\/(.+)$/.exec(location.hash);if(m){var v;try{v=decodeURIComponent(m[1])}catch(_){return}if(window.ProgressionUI){ProgressionUI.showPlayer(v,function(){showProfile(v)})}else showProfile(v)}}
 
 // ---------------- wiring ----------------
 $("gateName").oninput=gateValidate;$("gateName").onkeydown=function(e){if(e.key==="Enter"&&!$("gateBtn").disabled)gateSubmit()};
 $("gateBtn").onclick=gateSubmit;$("gateSignOut").onclick=function(){$("signOutBtn").click()};
 $("lbPrev").onclick=function(){offset=Math.max(0,offset-pageSize);loadLb()};$("lbNext").onclick=function(){offset+=pageSize;loadLb()};
 $("lbSearchBtn").onclick=doSearch;$("lbSearch").onkeydown=function(e){if(e.key==="Enter")doSearch()};
-$("playerBack").onclick=function(){history.replaceState(null,"",location.pathname+location.search);UIKit.show("leaderboard")};
+$("playerBack").onclick=function(){history.replaceState(null,"",location.pathname+location.search);UIKit.show(window.ProgressionUI&&ProgressionUI.backTo?ProgressionUI.backTo():"leaderboard")};
 $("viewMyProfile").onclick=function(){if(myName)openPlayer(myName)};
 window.addEventListener("hashchange",route);
 tabs();scoreTable();
-if(cloudOn()){Cloud.onAuthChange(function(s){checkSession(s)});Cloud.getSession().then(checkSession).catch(function(){}).then(route)}else route();
-window.SocialUI={onShowLeaderboard:function(){tabs();loadLb()}};
+if(cloudOn()){Cloud.onAuthChange(function(s){checkSession(s)});Cloud.getSession().then(checkSession).catch(function(){}).then(function(){setTimeout(route,0)})}else setTimeout(route,0);   // deferred so progression-ui.js (loaded after this file) can take the route
+window.SocialUI={openPlayer:openPlayer,onShowLeaderboard:function(){tabs();loadLb()}};
 })();

@@ -1,5 +1,5 @@
 (function(r){var C={
- version:"2.2",
+ version:"2.4",
  rarities:["Common","Unusual","Rare","Epic","Legendary","Mythic","Ultra","Super","Eternal","Unique"],
  rarityOdds:{Common:50,Unusual:25,Rare:13,Epic:6.5,Legendary:3,Mythic:1.4,Ultra:0.7,Super:0.3,Eternal:0.1},
  finishes:["Normal","Holographic","Golden"],
@@ -53,7 +53,7 @@
   packNames:{free:"Pack",standard:"Standard Pack",rare:"Rare Pack",legendary:"Legendary Pack",ultra:"Ultra Pack"}},
  username:{minLength:3,maxLength:16,pattern:"^[A-Za-z0-9_]{3,16}$",
   reserved:["admin","administrator","moderator","mod","system","sys","support","staff","owner","root","superuser","server","bot","official","florr","petalgacha","null","undefined","anonymous","deleted","everyone","here"]},
- leaderboard:{pageSize:25,categories:["value","cards","unique","completion"]},
+ leaderboard:{pageSize:25,categories:["value","cards","unique","completion","level"]},
  trading:{cardsPerSide:20,expiryHours:48,pollSeconds:20,historyPageSize:25},
  colors:{Common:"#7eef6d",Unusual:"#ffe65d",Rare:"#4d52e3",Epic:"#861fde",Legendary:"#de1f1f",Mythic:"#1fdbde",Ultra:"#ff2b75",Super:"#2bffa3",Eternal:"#ffb3ff",Unique:"#777777"}};
  if(typeof module!=="undefined")module.exports=C;else r.CONFIG=C;})(this);

@@ -36,6 +36,8 @@
  }
  // Read-only: this player's own pack count, used only to re-sync the displayed timer with the server.
  async function loadPackStatus(){need();var session=await getSession();if(!session)return null;var x=await client.from("player_profiles").select("packs,pack_updated_at,packs_standard,packs_rare,packs_legendary,packs_ultra,packs_bonus_free,packs_bonus_standard").eq("user_id",session.user.id).maybeSingle();if(x.error)x=await client.from("player_profiles").select("packs,pack_updated_at,packs_standard,packs_rare,packs_legendary,packs_ultra").eq("user_id",session.user.id).maybeSingle();if(x.error)x=await client.from("player_profiles").select("packs,pack_updated_at").eq("user_id",session.user.id).maybeSingle();if(x.error)throw new Error("Could not refresh pack status: "+x.error.message);return x.data?{packs:x.data.packs,packUpdatedAt:x.data.pack_updated_at,shopPacks:shopPacksOf(x.data),bonusPacks:bonusPacksOf(x.data)}:null}
+ // Pass 2.4: the server returns an `xp` summary with each rewarded action; the UI only DISPLAYS it (summarised, never trusted for anything).
+ function xp(d){try{if(d&&d.xp&&r.ProgressionUI)r.ProgressionUI.onXp(d.xp)}catch(_){}return d}
  async function openPack(packType){
   need();var session=await getSession();if(!session)throw new Error("Sign in to open packs.");
   var kind=packType&&packType!=="free"?packType:"free",pendingKey="florr.pendingPackOpeningRequestId:"+session.user.id+(kind==="free"?"":":"+kind),memKey=session.user.id+":"+kind,requestId=null;
@@ -50,7 +52,7 @@
   var x=await client.functions.invoke("open-pack",{body:body});
   if(x.error)throw x.error;
   delete pendingPackRequestIds[memKey];try{localStorage.removeItem(pendingKey)}catch(_){}
-  return x.data;
+  return xp(x.data);
  }
 
  // ---- Pass 1.8 shop & Stars. Every call is an RPC that derives the player from the verified JWT. ----
@@ -90,7 +92,12 @@
  async function loadPlayerProfile(username){var d=await rpc("get_player_profile",{p_username:username});return d&&d[0]||null}
  async function searchPlayers(prefix){return await rpc("search_players",{p_prefix:prefix,p_limit:10})||[]}
  function onAuthChange(fn){authCallbacks.push(fn)}
- async function craft(requestId,cardIds,target){need();var body={requestId:requestId,cardIds:cardIds};if(target)body.target=target;var x=await client.functions.invoke("craft",{body:body});if(x.error)throw x.error;return x.data}
+ async function craft(requestId,cardIds,target){need();var body={requestId:requestId,cardIds:cardIds};if(target)body.target=target;var x=await client.functions.invoke("craft",{body:body});if(x.error)throw x.error;return xp(x.data)}
+ // Pass 2.3 bulk crafting. The browser sends ONLY the operation id, petal, rarity and quantity; the server decides everything else.
+ async function craftBulk(operationId,petalId,rarity,quantity){need();var x=await client.functions.invoke("craft-bulk",{body:{operationId:operationId,petalId:petalId,rarity:rarity,quantity:quantity}});if(x.error)throw x.error;return xp(x.data)}
+ // Read-only lookup of a stored operation (RLS: own rows only). Used for recovery and replay; it never executes anything.
+ async function getCraftOperation(operationId){need();var session=await getSession();if(!session)return null;var x=await client.from("crafting_operations").select("operation_id,created_at,result").eq("user_id",session.user.id).eq("operation_id",operationId).maybeSingle();if(x.error)throw new Error("Could not check the crafting operation: "+x.error.message);return x.data||null}
+ async function loadCraftOperations(limit){need();var session=await getSession();if(!session)return[];var x=await client.from("crafting_operations").select("operation_id,created_at,petal_id,input_rarity,target_rarity,requested_quantity,attempts,successes,failures,destroyed,leftovers,outputs_created").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(limit||10);if(x.error)throw new Error("Could not load crafting results: "+x.error.message);return x.data||[]}
  async function loadCraftingHistory(){need();var session=await getSession();if(!session)return[];var x=await client.from("crafting_history").select("id,kind,created_at,petal_id,input_rarity,target_rarity,success,result_card_id,result_rarity,result_finish,destroyed_card_ids,returned_card_ids,escrowed_card_ids,finish_inheritance,unique_event").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(50);if(x.error)throw new Error("Could not load crafting history: "+x.error.message);return x.data||[]}
  async function loadOwnedUniques(){need();var session=await getSession();if(!session)return[];var x=await client.from("unique_ownership").select("petal_id").eq("owner_id",session.user.id);if(x.error)throw new Error("Could not load your Uniques: "+x.error.message);return(x.data||[]).map(function(r){return r.petal_id})}
  async function tradeList(){return await rpc("trade_list")}
@@ -107,7 +114,7 @@
  // Attempt IDs make answer and claim idempotent, so a retry after a lost response replays the stored result.
  async function triviaState(){return await rpc("trivia_get_state")}
  async function triviaRequest(){return await rpc("trivia_request_question")}
- async function triviaAnswer(attemptId,optionId){return await rpc("trivia_submit_answer",{p_attempt_id:attemptId,p_option_id:optionId})}
+ async function triviaAnswer(attemptId,optionId){return xp(await rpc("trivia_submit_answer",{p_attempt_id:attemptId,p_option_id:optionId}))}
  async function triviaClaim(attemptId,choice){return await rpc("trivia_claim_reward",{p_attempt_id:attemptId,p_choice:choice})}
  async function triviaHistory(limit,cursor){return await rpc("trivia_get_history",{p_limit:limit,p_before_at:cursor?cursor.answered_at:null,p_before_id:cursor?cursor.id:null})}
  async function triviaReport(questionId,category,details,attemptId){return await rpc("trivia_report_question",{p_question_id:questionId,p_category:category,p_details:details||null,p_attempt_id:attemptId||null})}
@@ -125,5 +132,17 @@
   if(!x.error)return{status:200,body:x.data};
   var ctx=x.error.context;if(ctx&&typeof ctx.json==="function"){var status=ctx.status||0,b=null;try{b=await ctx.json()}catch(_){b=null}return{status:status,body:b||{error:"The server refused the request (HTTP "+status+")."}}}
   throw new Error(x.error.message||"The import service could not be reached.")}
- r.Cloud={getActiveTheme:getActiveTheme,setActiveTheme:setActiveTheme,subscribeTheme:subscribeTheme,isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,loadPackStatus:loadPackStatus,openPack:openPack,shopState:shopState,referralState:referralState,sellCards:sellCards,buyPacks:buyPacks,buyPetal:buyPetal,lockMarket:lockMarket,unlockMarket:unlockMarket,triviaState:triviaState,triviaRequest:triviaRequest,triviaAnswer:triviaAnswer,triviaClaim:triviaClaim,triviaHistory:triviaHistory,triviaReport:triviaReport,craft:craft,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers,tradeList:tradeList,tradeGet:tradeGet,tradeCreate:tradeCreate,tradeLookupCollection:tradeLookupCollection,tradeAccept:tradeAccept,tradeDecline:tradeDecline,tradeCancel:tradeCancel,tradeHistory:tradeHistory,tradeNotifications:tradeNotifications,tradeMarkRead:tradeMarkRead,getMyPermissions:getMyPermissions,triviaImport:triviaImport};
+
+ // ---- Pass 2.4 progression. Read-only RPCs plus ONE write (profile_set_customization, validated against the player's own inventory on the server). XP is never submitted by the browser. ----
+ async function getMyProgression(){return await rpc("get_my_progression")}
+ async function getMyCosmetics(){return await rpc("get_my_cosmetics")}
+ async function getMyAchievements(){return await rpc("get_my_achievements")}
+ async function getMyXpHistory(limit){return await rpc("get_my_xp_history",{p_limit:limit||20})}
+ async function setCustomization(c){return await rpc("profile_set_customization",{p_frame:c.frame||null,p_background:c.background||null,p_badge:c.badge||null,p_title:c.title||null,p_featured:c.featured||null,p_showcase:c.showcase||[]})}
+ async function getPublicPlayer(publicId){return await rpc("get_public_player",{p_public_id:publicId})}
+ async function getPublicPlayerByName(name){return await rpc("get_public_player_by_username",{p_username:name})}
+ async function playersDirectory(query,limit,offset){return await rpc("players_directory",{p_query:query||null,p_limit:limit||24,p_offset:offset||0})}
+ async function levelLeaderboard(limit,offset){return await rpc("get_level_leaderboard",{p_limit:limit||25,p_offset:offset||0})}
+ async function cosmeticCatalog(){need();var x=await client.from("cosmetic_definitions").select("id,kind,name,description,unlock_text,style,is_default,sort_order").order("kind").order("sort_order");if(x.error)throw friendly(x.error);return x.data||[]}
+ r.Cloud={getMyProgression:getMyProgression,getMyCosmetics:getMyCosmetics,getMyAchievements:getMyAchievements,getMyXpHistory:getMyXpHistory,setCustomization:setCustomization,getPublicPlayer:getPublicPlayer,getPublicPlayerByName:getPublicPlayerByName,playersDirectory:playersDirectory,levelLeaderboard:levelLeaderboard,cosmeticCatalog:cosmeticCatalog,getActiveTheme:getActiveTheme,setActiveTheme:setActiveTheme,subscribeTheme:subscribeTheme,isConfigured:configured,onAuthChange:onAuthChange,signUp:signUp,signIn:signIn,signOut:signOut,getSession:getSession,load:load,loadPackStatus:loadPackStatus,openPack:openPack,shopState:shopState,referralState:referralState,sellCards:sellCards,buyPacks:buyPacks,buyPetal:buyPetal,lockMarket:lockMarket,unlockMarket:unlockMarket,triviaState:triviaState,triviaRequest:triviaRequest,triviaAnswer:triviaAnswer,triviaClaim:triviaClaim,triviaHistory:triviaHistory,triviaReport:triviaReport,craft:craft,craftBulk:craftBulk,getCraftOperation:getCraftOperation,loadCraftOperations:loadCraftOperations,loadCraftingHistory:loadCraftingHistory,loadOwnedUniques:loadOwnedUniques,getMyUsername:getMyUsername,claimUsername:claimUsername,loadLeaderboard:loadLeaderboard,loadMyLeaderboardEntry:loadMyLeaderboardEntry,loadPlayerProfile:loadPlayerProfile,searchPlayers:searchPlayers,tradeList:tradeList,tradeGet:tradeGet,tradeCreate:tradeCreate,tradeLookupCollection:tradeLookupCollection,tradeAccept:tradeAccept,tradeDecline:tradeDecline,tradeCancel:tradeCancel,tradeHistory:tradeHistory,tradeNotifications:tradeNotifications,tradeMarkRead:tradeMarkRead,getMyPermissions:getMyPermissions,triviaImport:triviaImport};
 })(window);
