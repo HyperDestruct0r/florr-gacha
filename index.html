@@ -37,6 +37,7 @@
 <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4M12 8v4.5l3 1.8"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></symbol>
 <symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="6" width="10" height="14" rx="2"/><path d="M8 4h9a3 3 0 0 1 3 3v9"/></symbol>
+<symbol id="i-players" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><circle cx="17" cy="9.5" r="2.6"/><path d="M16.5 14.2a5 5 0 0 1 5 5.3"/></symbol>
 <symbol id="i-login" viewBox="0 0 24 24"><path d="M14 4.5h4.5a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H14M10 8l4 4-4 4M14 12H4"/></symbol>
 </defs></svg>
 
@@ -56,6 +57,7 @@
   <button type="button" data-p="inventory" data-g="collection" data-tip="Collection"><svg class="ic" aria-hidden="true"><use href="#i-collection"/></svg><span>Collection</span><span id="tradeBadge" class="badge" hidden></span></button>
   <button type="button" data-p="craft" data-g="craft" data-tip="Crafting"><svg class="ic" aria-hidden="true"><use href="#i-craft"/></svg><span>Crafting</span></button>
   <button type="button" data-p="leaderboard" data-g="leaderboard" data-tip="Leaderboard"><svg class="ic" aria-hidden="true"><use href="#i-leaderboard"/></svg><span>Leaderboard</span></button>
+  <button type="button" data-p="players" data-g="players" data-tip="Players"><svg class="ic" aria-hidden="true"><use href="#i-players"/></svg><span>Players</span></button>
   <button type="button" data-p="profile" data-g="profile" data-tip="Profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg><span>Profile</span></button>
   <button type="button" data-p="shop" data-g="shop" data-tip="Shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg><span>Shop</span></button>
   <button type="button" data-p="trivia" data-g="trivia" data-tip="Trivia"><svg class="ic" aria-hidden="true"><use href="#i-trivia"/></svg><span>Trivia</span></button>
@@ -133,24 +135,35 @@
 </section>
 
 <section id="craft" class="page" aria-labelledby="craftTitle">
- <div class="page-head"><div><h1 id="craftTitle">Crafting</h1><p class="sub">Combine five matching petals to try for the next rarity. Every craft is decided on the server.</p></div></div>
- <div class="craft-layout">
-  <div class="craft-main">
-   <div class="panel altar">
-    <div class="panel-head"><h3>Altar <span class="count">(<span id="craftCount">0</span>/5)</span></h3><button id="craftClear" type="button" class="ghost">Clear</button></div>
-    <div id="craftSlots" class="slots"></div>
-    <div id="craftTarget"></div><div id="craftInfo" class="craft-info"></div><div id="craftWarn"></div>
-    <div class="bar"><button id="craftBtn" class="big" type="button" disabled>Craft</button></div>
-    <p id="craftStatus" class="note" aria-live="polite"></p>
-   </div>
-   <div id="craftResult" class="panel result-panel" hidden></div>
-   <div class="panel"><h3>Crafting history</h3><p class="note">Your latest 50 crafts. Older records remain stored.</p><div id="craftHistory"></div></div>
+ <div class="page-head"><div><h1 id="craftTitle">Crafting</h1><p class="sub">Combine five matching petals to try for the next rarity. Craft as many as you like at once: survivors of failed attempts are reused. Every craft is decided on the server.</p></div></div>
+ <div class="panel cg-help" id="cgHelp">
+  <div class="cg-keys" aria-label="Mouse shortcuts">
+   <span><kbd>Click</kbd> queue 5</span><span><kbd>Shift</kbd>+<kbd>Click</kbd> queue all</span><span><kbd>Ctrl</kbd>+<kbd>Click</kbd> craft 5 now</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Click</kbd> craft all now</span>
   </div>
-  <div class="craft-side">
-   <div class="panel"><h3>Your cards</h3><p class="note">Click a card to add it to the altar.</p><div class="toolbar tight"><select id="cfP" aria-label="Petal"></select><select id="cfR" aria-label="Rarity"></select><select id="cfF" aria-label="Finish"></select></div><div id="craftGrid" class="grid grid-sm"></div></div>
-   <div class="panel"><h3>Recipe</h3><p class="note">Combine <b>five cards of the same petal and rarity</b>. Holographic or Golden cards can be mixed with Normal cards, but never with each other. Eternal and Unique cards cannot be crafted further.</p><div id="craftOdds" class="ladder"></div></div>
+  <p class="note">Mac: <kbd>⌘</kbd> works like <kbd>Ctrl</kbd>. Touch screen or no keyboard? Tap a petal, then use the buttons in <b>Selected petal</b> (Queue 5, Queue all, Craft 5 now, Craft all now, or type any quantity from 5 up).</p>
+  <div class="cg-tools">
+   <div class="cg-speed" role="group" aria-label="Animation speed"><span class="note">Animation</span><button type="button" data-m="normal" aria-pressed="false">Normal</button><button type="button" data-m="fast" aria-pressed="false">Fast</button><button type="button" data-m="instant" aria-pressed="false">Instant</button></div>
+   <label class="cg-chk"><input id="cgConfirm" type="checkbox"> Confirm crafts of more than 5</label>
   </div>
  </div>
+ <div id="craftRecover" class="warnbox" role="status" hidden></div>
+ <p id="craftStatus" class="note" aria-live="polite"></p>
+ <div class="craft-layout2">
+  <div class="panel cg-panel">
+   <div class="panel-head"><h3>Your petals</h3><span id="cgCraftBusy" class="note" hidden>Crafting in progress…</span></div>
+   <div class="toolbar tight"><input id="cgSearch" type="search" placeholder="Search petals" aria-label="Search petals" autocomplete="off"><label class="cg-chk"><input id="cgOwned" type="checkbox"> Only petals I own</label></div>
+   <div class="cg-legend note"><span class="cg-sw ready"></span>craftable <span class="cg-sw low"></span>fewer than 5 <span class="cg-sw empty"></span>none owned <span class="cg-sw max"></span>top rarity</div>
+   <div class="cg-wrap" id="cgWrap" tabindex="0" aria-label="Petal and rarity grid"><div id="cgHead" class="cg-head"></div><div id="cgBody" class="cg-body"></div></div>
+  </div>
+  <div class="craft-side">
+   <div class="panel"><h3>Selected petal</h3><div id="cgSel"></div></div>
+   <div class="panel"><div class="panel-head"><h3>Queue <span class="count">(<span id="cgQCount">0</span>)</span></h3><div><button id="cgClearQ" type="button" class="ghost" disabled>Clear</button> <button id="cgRunQ" type="button" class="primary" disabled>Craft queue</button></div></div><div id="cgQueue"></div></div>
+   <div class="panel"><h3>Recipe</h3><p class="note">Five cards of the <b>same petal and rarity</b> per attempt. Holographic or Golden cards can be mixed with Normal cards, never with each other. Eternal and Unique cards cannot be crafted further.</p><div id="craftOdds" class="ladder"></div></div>
+  </div>
+ </div>
+ <div id="craftStage" class="panel ca-panel" hidden><div class="panel-head"><h3>Crafting</h3><button id="craftSkip" type="button" class="ghost" disabled>Skip</button></div><div id="craftStageHost"></div></div>
+ <div id="craftResult" class="panel result-panel" hidden></div>
+ <div class="panel"><h3>Recent crafting</h3><p class="note">Your latest 10 crafting operations. Replaying never crafts again.</p><div id="craftHistory"></div></div>
 </section>
 
 <section id="leaderboard" class="page" aria-labelledby="lbTitle">
@@ -163,10 +176,12 @@
  <details class="panel"><summary>How scoring works</summary><p class="note">Score = rarity points × finish multiplier, counted for the cards you own right now. Ties are broken by how many Eternal, Unique, Super, Ultra, … Common cards you hold (all finishes), then by account id.</p><div id="scoreTable" class="stats"></div></details>
 </section>
 
-<section id="player" class="page" aria-label="Player profile"><div class="panel"><button id="playerBack" type="button" class="ghost">← Leaderboard</button></div><div id="playerBody"></div></section>
+<section id="player" class="page" aria-label="Player profile"><div class="panel"><button id="playerBack" type="button" class="ghost">← Back</button></div><div id="playerBody"></div></section>
 
 <section id="profile" class="page" aria-labelledby="profTitle">
  <div class="page-head"><div><h1 id="profTitle">Profile</h1><p class="sub">Your account and collection statistics.</p></div></div>
+ <div class="subtabs" data-group="profile"></div>
+ <div id="profCardHost"></div>
  <div class="panel profile-card">
   <div class="profile-top"><span id="profAvatar" class="avatar lg" aria-hidden="true">?</span><div><h2 id="profName">Not signed in</h2><p id="profEmail" class="note"></p></div></div>
   <p class="note">Sign in to back up your inventory and progress to the cloud. You can still play locally without an account.</p>
@@ -205,6 +220,21 @@
   <div class="set-row"><div><b>Rarity effects</b><span class="note">Glow and flare on higher-rarity reveals.</span></div><label class="switch"><input id="setFx" type="checkbox"><span class="track"></span><span class="sr">Rarity effects</span></label></div>
   <div class="bar"><button id="setReset" type="button" class="ghost">Restore defaults</button></div></div>
 </section>
+<section id="players" class="page" aria-labelledby="plTitle">
+ <div class="page-head"><div><h1 id="plTitle">Players</h1><p class="sub">Every player in Florr Gacha. Search by any part of a username.</p></div></div>
+ <div class="panel"><label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="plSearch" type="search" maxlength="16" placeholder="Search players…" autocomplete="off" aria-label="Search players"></label></div>
+ <div class="panel"><div id="plList" aria-live="polite"></div><div class="bar lb-pager"><button id="plPrev" type="button">← Previous</button><span id="plPage" class="note"></span><button id="plNext" type="button">Next →</button></div></div>
+</section>
+<section id="customize" class="page" aria-labelledby="custTitle">
+ <div class="page-head"><div><h1 id="custTitle">Customize Profile</h1><p class="sub">Equip the cosmetics you have unlocked. Locked ones show how to earn them.</p></div></div>
+ <div class="subtabs" data-group="profile"></div>
+ <div id="custBody"></div>
+</section>
+<section id="achievements" class="page" aria-labelledby="achTitle">
+ <div class="page-head"><div><h1 id="achTitle">Achievements</h1><p class="sub">Earn XP and cosmetics for milestones. Progress counts from the day Pass 2.4 launched.</p></div></div>
+ <div class="subtabs" data-group="profile"></div>
+ <div id="achBody"></div>
+</section>
 <section id="admin" class="page" aria-labelledby="adminTitle"></section>
 <section id="trivia" class="page" aria-labelledby="trivTitle">
  <div class="page-head"><div><h1 id="trivTitle">Trivia</h1><p class="sub">Answer questions about Florr and earn Stars or packs.</p></div></div>
@@ -226,8 +256,8 @@
  <button type="button" data-p="leaderboard" data-g="leaderboard"><svg class="ic" aria-hidden="true"><use href="#i-leaderboard"/></svg><span>Ranks</span></button>
  <button type="button" id="moreBtn" data-g="more" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg><span>More</span></button>
 </nav>
-<div id="moreMenu" class="more-menu" hidden role="menu"><button type="button" role="menuitem" data-p="profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg>Profile</button><button type="button" role="menuitem" data-p="shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>Shop</button><button type="button" role="menuitem" data-p="trivia"><svg class="ic" aria-hidden="true"><use href="#i-trivia"/></svg>Trivia</button><button type="button" role="menuitem" data-p="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button></div>
+<div id="moreMenu" class="more-menu" hidden role="menu"><button type="button" role="menuitem" data-p="players"><svg class="ic" aria-hidden="true"><use href="#i-players"/></svg>Players</button><button type="button" role="menuitem" data-p="achievements"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Achievements</button><button type="button" role="menuitem" data-p="profile"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg>Profile</button><button type="button" role="menuitem" data-p="shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>Shop</button><button type="button" role="menuitem" data-p="trivia"><svg class="ic" aria-hidden="true"><use href="#i-trivia"/></svg>Trivia</button><button type="button" role="menuitem" data-p="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button></div>
 </div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="data/petals.js"></script><script src="js/config.js"></script><script src="js/scoring.js"></script><script src="js/gacha.js"></script><script src="js/crafting.js"></script><script src="js/storage.js"></script><script src="js/settings.js"></script><script src="js/audio.js"></script><script src="js/kit.js"></script><script src="js/economy.js"></script><script src="js/referral.js"></script><script src="js/cloud.js"></script><script src="js/ui.js"></script><script src="js/shop-ui.js"></script><script src="js/referral-ui.js"></script><script src="js/trivia.js"></script><script src="js/trivia-ui.js"></script><script src="js/trivia-validate-browser.js"></script><script src="js/admin-import.js"></script><script src="js/theme-manager-ui.js"></script><script src="js/admin-ui.js"></script><script src="js/craft-ui.js"></script><script src="js/social-ui.js"></script><script src="js/trading.js"></script><script src="js/trade-ui.js"></script><script>ThemeKit.start();</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="data/petals.js"></script><script src="js/config.js"></script><script src="js/scoring.js"></script><script src="js/gacha.js"></script><script src="js/crafting.js"></script><script src="js/storage.js"></script><script src="js/settings.js"></script><script src="js/audio.js"></script><script src="js/kit.js"></script><script src="js/economy.js"></script><script src="js/referral.js"></script><script src="js/cloud.js"></script><script src="js/ui.js"></script><script src="js/shop-ui.js"></script><script src="js/referral-ui.js"></script><script src="js/trivia.js"></script><script src="js/trivia-ui.js"></script><script src="js/trivia-validate-browser.js"></script><script src="js/admin-import.js"></script><script src="js/theme-manager-ui.js"></script><script src="js/admin-ui.js"></script><script src="js/craft-logic.js"></script><script src="js/craft-anim.js"></script><script src="js/craft-ui.js"></script><script src="js/progression.js"></script><script src="js/social-ui.js"></script><script src="js/progression-ui.js"></script><script src="js/trading.js"></script><script src="js/trade-ui.js"></script><script>ThemeKit.start();</script>
 </body></html>
