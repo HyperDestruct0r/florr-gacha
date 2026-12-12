@@ -1,0 +1,1131 @@
+{
+ "version": 1,
+ "formula": {
+  "base": 100,
+  "linear": 25,
+  "quadratic": 5,
+  "note": "XP_next(L)=base+linear*(L-1)+quadratic*(L-1)^2"
+ },
+ "xpSources": [
+  {
+   "code": "pack_open_free",
+   "tenths": 20,
+   "label": "Open a free pack"
+  },
+  {
+   "code": "pack_open_standard",
+   "tenths": 20,
+   "label": "Open a Standard pack"
+  },
+  {
+   "code": "pack_open_rare",
+   "tenths": 20,
+   "label": "Open a Rare pack"
+  },
+  {
+   "code": "pack_open_legendary",
+   "tenths": 20,
+   "label": "Open a Legendary pack"
+  },
+  {
+   "code": "pack_open_ultra",
+   "tenths": 20,
+   "label": "Open an Ultra pack"
+  },
+  {
+   "code": "craft_success",
+   "tenths": 15,
+   "label": "Successful five-input craft"
+  },
+  {
+   "code": "trivia_easy",
+   "tenths": 5,
+   "label": "Correct Easy trivia answer"
+  },
+  {
+   "code": "trivia_medium",
+   "tenths": 10,
+   "label": "Correct Medium trivia answer"
+  },
+  {
+   "code": "trivia_hard",
+   "tenths": 20,
+   "label": "Correct Hard trivia answer"
+  },
+  {
+   "code": "trivia_expert",
+   "tenths": 40,
+   "label": "Correct Expert trivia answer"
+  }
+ ],
+ "achievementTiers": [
+  {
+   "code": "easy",
+   "label": "Easy",
+   "tenths": 50
+  },
+  {
+   "code": "medium",
+   "label": "Medium",
+   "tenths": 150
+  },
+  {
+   "code": "hard",
+   "label": "Hard",
+   "tenths": 400
+  },
+  {
+   "code": "legendary",
+   "label": "Legendary",
+   "tenths": 1000
+  }
+ ],
+ "categories": [
+  {
+   "code": "gacha",
+   "label": "Gacha",
+   "order": 1
+  },
+  {
+   "code": "collection",
+   "label": "Collection",
+   "order": 2
+  },
+  {
+   "code": "crafting",
+   "label": "Crafting",
+   "order": 3
+  },
+  {
+   "code": "trivia",
+   "label": "Trivia",
+   "order": 4
+  },
+  {
+   "code": "progression",
+   "label": "Progression",
+   "order": 5
+  }
+ ],
+ "cosmetics": [
+  {
+   "id": "frame_default",
+   "kind": "frame",
+   "name": "Plain Frame",
+   "description": "The standard profile frame.",
+   "unlock": "Everyone starts with this frame.",
+   "source": "default",
+   "sourceRef": null,
+   "style": {
+    "border": "#42b9e8",
+    "glow": "#42b9e8",
+    "width": 2,
+    "line": "solid"
+   },
+   "isDefault": true,
+   "order": 1
+  },
+  {
+   "id": "frame_sprout",
+   "kind": "frame",
+   "name": "Sprout Frame",
+   "description": "A fresh green frame for new growth.",
+   "unlock": "Reach level 5.",
+   "source": "level",
+   "sourceRef": "5",
+   "style": {
+    "border": "#7eef6d",
+    "glow": "#7eef6d",
+    "width": 3,
+    "line": "solid"
+   },
+   "isDefault": false,
+   "order": 10
+  },
+  {
+   "id": "frame_gilded_vine",
+   "kind": "frame",
+   "name": "Gilded Vine Frame",
+   "description": "A golden frame wound with vines.",
+   "unlock": "Reach level 30.",
+   "source": "level",
+   "sourceRef": "30",
+   "style": {
+    "border": "#e6b85c",
+    "glow": "#e6b85c",
+    "width": 4,
+    "line": "double"
+   },
+   "isDefault": false,
+   "order": 20
+  },
+  {
+   "id": "frame_celestial",
+   "kind": "frame",
+   "name": "Celestial Frame",
+   "description": "An exclusive frame of cold starlight.",
+   "unlock": "Reach level 100.",
+   "source": "level",
+   "sourceRef": "100",
+   "style": {
+    "border": "#ffb3ff",
+    "glow": "#42b9e8",
+    "width": 5,
+    "line": "double"
+   },
+   "isDefault": false,
+   "order": 30
+  },
+  {
+   "id": "frame_forge",
+   "kind": "frame",
+   "name": "Forgemaster Frame",
+   "description": "Forged in countless crafts.",
+   "unlock": "Unlock the achievement \"Master Alchemist\".",
+   "source": "achievement",
+   "sourceRef": "craft_250",
+   "style": {
+    "border": "#ff8a3d",
+    "glow": "#ff8a3d",
+    "width": 4,
+    "line": "solid"
+   },
+   "isDefault": false,
+   "order": 40
+  },
+  {
+   "id": "frame_scholar",
+   "kind": "frame",
+   "name": "Scholar Frame",
+   "description": "Worn by those who know Florr.",
+   "unlock": "Unlock the achievement \"Florr Scholar\".",
+   "source": "achievement",
+   "sourceRef": "trivia_500",
+   "style": {
+    "border": "#4d52e3",
+    "glow": "#4d52e3",
+    "width": 4,
+    "line": "dashed"
+   },
+   "isDefault": false,
+   "order": 50
+  },
+  {
+   "id": "frame_prism",
+   "kind": "frame",
+   "name": "Prism Frame",
+   "description": "Catches the light of a Holographic find.",
+   "unlock": "Unlock the achievement \"Prismatic\".",
+   "source": "achievement",
+   "sourceRef": "holo_first",
+   "style": {
+    "border": "#1fdbde",
+    "glow": "#861fde",
+    "width": 4,
+    "line": "double"
+   },
+   "isDefault": false,
+   "order": 60
+  },
+  {
+   "id": "frame_aurum",
+   "kind": "frame",
+   "name": "Aurum Frame",
+   "description": "Reserved for the first Golden discovery.",
+   "unlock": "Unlock the achievement \"Touch of Gold\".",
+   "source": "achievement",
+   "sourceRef": "golden_first",
+   "style": {
+    "border": "#ffd700",
+    "glow": "#ffd700",
+    "width": 4,
+    "line": "solid"
+   },
+   "isDefault": false,
+   "order": 70
+  },
+  {
+   "id": "bg_default",
+   "kind": "background",
+   "name": "Night Garden",
+   "description": "The standard profile background.",
+   "unlock": "Everyone starts with this background.",
+   "source": "default",
+   "sourceRef": null,
+   "style": {
+    "from": "#171f2e",
+    "to": "#202b3d",
+    "angle": 135,
+    "pattern": "none"
+   },
+   "isDefault": true,
+   "order": 1
+  },
+  {
+   "id": "bg_meadow",
+   "kind": "background",
+   "name": "Moonlit Meadow",
+   "description": "Soft green dusk over a quiet meadow.",
+   "unlock": "Reach level 20.",
+   "source": "level",
+   "sourceRef": "20",
+   "style": {
+    "from": "#12261f",
+    "to": "#1f3b2e",
+    "angle": 150,
+    "pattern": "dots"
+   },
+   "isDefault": false,
+   "order": 10
+  },
+  {
+   "id": "bg_aurora",
+   "kind": "background",
+   "name": "Aurora Accent",
+   "description": "A shifting cyan and violet accent.",
+   "unlock": "Reach level 75.",
+   "source": "level",
+   "sourceRef": "75",
+   "style": {
+    "from": "#0f2a3d",
+    "to": "#3a1f5c",
+    "angle": 120,
+    "pattern": "diag"
+   },
+   "isDefault": false,
+   "order": 20
+  },
+  {
+   "id": "bg_ember",
+   "kind": "background",
+   "name": "Ember Forge",
+   "description": "Glowing coals of a busy forge.",
+   "unlock": "Unlock the achievement \"Alchemist\".",
+   "source": "achievement",
+   "sourceRef": "craft_50",
+   "style": {
+    "from": "#2b1510",
+    "to": "#4a2412",
+    "angle": 160,
+    "pattern": "dots"
+   },
+   "isDefault": false,
+   "order": 30
+  },
+  {
+   "id": "bg_library",
+   "kind": "background",
+   "name": "Quiet Library",
+   "description": "Shelves of Florr lore.",
+   "unlock": "Unlock the achievement \"Trivia Regular\".",
+   "source": "achievement",
+   "sourceRef": "trivia_100",
+   "style": {
+    "from": "#1c1b2e",
+    "to": "#2b2a4a",
+    "angle": 140,
+    "pattern": "diag"
+   },
+   "isDefault": false,
+   "order": 40
+  },
+  {
+   "id": "bg_vault",
+   "kind": "background",
+   "name": "Collector's Vault",
+   "description": "A vault for treasured petals.",
+   "unlock": "Unlock the achievement \"Pair Hunter\".",
+   "source": "achievement",
+   "sourceRef": "pairs_150",
+   "style": {
+    "from": "#1a1a1a",
+    "to": "#3a3014",
+    "angle": 135,
+    "pattern": "diag"
+   },
+   "isDefault": false,
+   "order": 50
+  },
+  {
+   "id": "badge_bud",
+   "kind": "badge",
+   "name": "Budding Badge",
+   "description": "Your first progression badge.",
+   "unlock": "Reach level 10.",
+   "source": "level",
+   "sourceRef": "10",
+   "style": {
+    "glyph": "✿",
+    "color": "#7eef6d"
+   },
+   "isDefault": false,
+   "order": 10
+  },
+  {
+   "id": "badge_opener",
+   "kind": "badge",
+   "name": "Pack Opener Badge",
+   "description": "For a dedicated pack opener.",
+   "unlock": "Unlock the achievement \"Pack Enthusiast\".",
+   "source": "achievement",
+   "sourceRef": "packs_250",
+   "style": {
+    "glyph": "▣",
+    "color": "#42b9e8"
+   },
+   "isDefault": false,
+   "order": 20
+  },
+  {
+   "id": "badge_alchemist",
+   "kind": "badge",
+   "name": "Alchemist Badge",
+   "description": "For a proven crafter.",
+   "unlock": "Unlock the achievement \"Alchemist\".",
+   "source": "achievement",
+   "sourceRef": "craft_50",
+   "style": {
+    "glyph": "⚗",
+    "color": "#ff8a3d"
+   },
+   "isDefault": false,
+   "order": 30
+  },
+  {
+   "id": "badge_quiz",
+   "kind": "badge",
+   "name": "Quiz Badge",
+   "description": "For a sharp mind.",
+   "unlock": "Unlock the achievement \"Trivia Regular\".",
+   "source": "achievement",
+   "sourceRef": "trivia_100",
+   "style": {
+    "glyph": "?",
+    "color": "#e6b85c"
+   },
+   "isDefault": false,
+   "order": 40
+  },
+  {
+   "id": "badge_holo",
+   "kind": "badge",
+   "name": "Holographic Badge",
+   "description": "Found a Holographic petal.",
+   "unlock": "Unlock the achievement \"Prismatic\".",
+   "source": "achievement",
+   "sourceRef": "holo_first",
+   "style": {
+    "glyph": "◈",
+    "color": "#1fdbde"
+   },
+   "isDefault": false,
+   "order": 50
+  },
+  {
+   "id": "badge_golden",
+   "kind": "badge",
+   "name": "Golden Badge",
+   "description": "Found a Golden petal.",
+   "unlock": "Unlock the achievement \"Touch of Gold\".",
+   "source": "achievement",
+   "sourceRef": "golden_first",
+   "style": {
+    "glyph": "★",
+    "color": "#ffd700"
+   },
+   "isDefault": false,
+   "order": 60
+  },
+  {
+   "id": "badge_unique",
+   "kind": "badge",
+   "name": "Unique Badge",
+   "description": "Forged a Unique petal.",
+   "unlock": "Unlock the achievement \"One of One\".",
+   "source": "achievement",
+   "sourceRef": "unique_first",
+   "style": {
+    "glyph": "◆",
+    "color": "#9aa3b5"
+   },
+   "isDefault": false,
+   "order": 70
+  },
+  {
+   "id": "badge_eternal",
+   "kind": "badge",
+   "name": "Eternal Badge",
+   "description": "Obtained an Eternal petal.",
+   "unlock": "Unlock the achievement \"Eternal Bloom\".",
+   "source": "achievement",
+   "sourceRef": "eternal_first",
+   "style": {
+    "glyph": "✵",
+    "color": "#ffb3ff"
+   },
+   "isDefault": false,
+   "order": 80
+  },
+  {
+   "id": "badge_veteran",
+   "kind": "badge",
+   "name": "Veteran Badge",
+   "description": "Reached level 50.",
+   "unlock": "Unlock the achievement \"Halfway to Legend\".",
+   "source": "achievement",
+   "sourceRef": "level_50",
+   "style": {
+    "glyph": "❖",
+    "color": "#e6b85c"
+   },
+   "isDefault": false,
+   "order": 90
+  },
+  {
+   "id": "title_gardener",
+   "kind": "title",
+   "name": "Gardener",
+   "description": "A caretaker of petals.",
+   "unlock": "Reach level 15.",
+   "source": "level",
+   "sourceRef": "15",
+   "style": {
+    "color": "#7eef6d"
+   },
+   "isDefault": false,
+   "order": 10
+  },
+  {
+   "id": "title_sovereign",
+   "kind": "title",
+   "name": "Petal Sovereign",
+   "description": "An exclusive title for dedicated players.",
+   "unlock": "Reach level 50.",
+   "source": "level",
+   "sourceRef": "50",
+   "style": {
+    "color": "#e6b85c"
+   },
+   "isDefault": false,
+   "order": 20
+  },
+  {
+   "id": "title_pack_hunter",
+   "kind": "title",
+   "name": "Pack Hunter",
+   "description": "Opens packs by the hundred.",
+   "unlock": "Unlock the achievement \"Pack Enthusiast\".",
+   "source": "achievement",
+   "sourceRef": "packs_250",
+   "style": {
+    "color": "#42b9e8"
+   },
+   "isDefault": false,
+   "order": 30
+  },
+  {
+   "id": "title_alchemist",
+   "kind": "title",
+   "name": "Alchemist",
+   "description": "Turns five into one.",
+   "unlock": "Unlock the achievement \"Master Alchemist\".",
+   "source": "achievement",
+   "sourceRef": "craft_250",
+   "style": {
+    "color": "#ff8a3d"
+   },
+   "isDefault": false,
+   "order": 40
+  },
+  {
+   "id": "title_quizmaster",
+   "kind": "title",
+   "name": "Quizmaster",
+   "description": "Knows the answers.",
+   "unlock": "Unlock the achievement \"Florr Scholar\".",
+   "source": "achievement",
+   "sourceRef": "trivia_500",
+   "style": {
+    "color": "#4d52e3"
+   },
+   "isDefault": false,
+   "order": 50
+  },
+  {
+   "id": "title_legend",
+   "kind": "title",
+   "name": "Living Legend",
+   "description": "Reached level 100.",
+   "unlock": "Unlock the achievement \"Century\".",
+   "source": "achievement",
+   "sourceRef": "level_100",
+   "style": {
+    "color": "#ffb3ff"
+   },
+   "isDefault": false,
+   "order": 60
+  },
+  {
+   "id": "title_stargazer",
+   "kind": "title",
+   "name": "Stargazer",
+   "description": "Found the rarest of blooms.",
+   "unlock": "Unlock the achievement \"Eternal Bloom\".",
+   "source": "achievement",
+   "sourceRef": "eternal_first",
+   "style": {
+    "color": "#ffb3ff"
+   },
+   "isDefault": false,
+   "order": 70
+  }
+ ],
+ "levelRewards": [
+  {
+   "level": 5,
+   "cosmetic": "frame_sprout"
+  },
+  {
+   "level": 10,
+   "cosmetic": "badge_bud"
+  },
+  {
+   "level": 15,
+   "cosmetic": "title_gardener"
+  },
+  {
+   "level": 20,
+   "cosmetic": "bg_meadow"
+  },
+  {
+   "level": 30,
+   "cosmetic": "frame_gilded_vine"
+  },
+  {
+   "level": 50,
+   "cosmetic": "title_sovereign"
+  },
+  {
+   "level": 75,
+   "cosmetic": "bg_aurora"
+  },
+  {
+   "level": 100,
+   "cosmetic": "frame_celestial"
+  }
+ ],
+ "achievements": [
+  {
+   "id": "packs_1",
+   "category": "gacha",
+   "name": "First Pack",
+   "description": "Open your first pack.",
+   "difficulty": "easy",
+   "metric": "packs_opened",
+   "threshold": 1,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 1
+  },
+  {
+   "id": "packs_10",
+   "category": "gacha",
+   "name": "Getting Started",
+   "description": "Open 10 packs.",
+   "difficulty": "easy",
+   "metric": "packs_opened",
+   "threshold": 10,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 2
+  },
+  {
+   "id": "packs_50",
+   "category": "gacha",
+   "name": "Pack Regular",
+   "description": "Open 50 packs.",
+   "difficulty": "medium",
+   "metric": "packs_opened",
+   "threshold": 50,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 3
+  },
+  {
+   "id": "packs_250",
+   "category": "gacha",
+   "name": "Pack Enthusiast",
+   "description": "Open 250 packs.",
+   "difficulty": "hard",
+   "metric": "packs_opened",
+   "threshold": 250,
+   "cosmetics": [
+    "badge_opener",
+    "title_pack_hunter"
+   ],
+   "hidden": false,
+   "order": 4
+  },
+  {
+   "id": "packs_1000",
+   "category": "gacha",
+   "name": "Pack Legend",
+   "description": "Open 1,000 packs.",
+   "difficulty": "legendary",
+   "metric": "packs_opened",
+   "threshold": 1000,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 5
+  },
+  {
+   "id": "rare_first",
+   "category": "collection",
+   "name": "Something Rare",
+   "description": "Obtain your first Rare petal.",
+   "difficulty": "easy",
+   "metric": "obtained_rare",
+   "threshold": 1,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 6
+  },
+  {
+   "id": "legendary_first",
+   "category": "collection",
+   "name": "Legend Found",
+   "description": "Obtain your first Legendary petal.",
+   "difficulty": "medium",
+   "metric": "obtained_legendary",
+   "threshold": 1,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 7
+  },
+  {
+   "id": "mythic_first",
+   "category": "collection",
+   "name": "Mythic Find",
+   "description": "Obtain your first Mythic petal.",
+   "difficulty": "medium",
+   "metric": "obtained_mythic",
+   "threshold": 1,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 8
+  },
+  {
+   "id": "ultra_first",
+   "category": "collection",
+   "name": "Ultra Rare",
+   "description": "Obtain your first Ultra petal.",
+   "difficulty": "hard",
+   "metric": "obtained_ultra",
+   "threshold": 1,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 9
+  },
+  {
+   "id": "super_first",
+   "category": "collection",
+   "name": "Super Discovery",
+   "description": "Obtain your first Super petal.",
+   "difficulty": "hard",
+   "metric": "obtained_super",
+   "threshold": 1,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 10
+  },
+  {
+   "id": "holo_first",
+   "category": "collection",
+   "name": "Prismatic",
+   "description": "Obtain your first Holographic petal.",
+   "difficulty": "medium",
+   "metric": "obtained_holographic",
+   "threshold": 1,
+   "cosmetics": [
+    "frame_prism",
+    "badge_holo"
+   ],
+   "hidden": false,
+   "order": 11
+  },
+  {
+   "id": "golden_first",
+   "category": "collection",
+   "name": "Touch of Gold",
+   "description": "Obtain your first Golden petal.",
+   "difficulty": "hard",
+   "metric": "obtained_golden",
+   "threshold": 1,
+   "cosmetics": [
+    "frame_aurum",
+    "badge_golden"
+   ],
+   "hidden": false,
+   "order": 12
+  },
+  {
+   "id": "unique_first",
+   "category": "collection",
+   "name": "One of One",
+   "description": "Obtain your first Unique petal.",
+   "difficulty": "legendary",
+   "metric": "obtained_unique",
+   "threshold": 1,
+   "cosmetics": [
+    "badge_unique"
+   ],
+   "hidden": false,
+   "order": 13
+  },
+  {
+   "id": "eternal_first",
+   "category": "collection",
+   "name": "Eternal Bloom",
+   "description": "Obtain your first Eternal petal.",
+   "difficulty": "legendary",
+   "metric": "obtained_eternal",
+   "threshold": 1,
+   "cosmetics": [
+    "badge_eternal",
+    "title_stargazer"
+   ],
+   "hidden": false,
+   "order": 14
+  },
+  {
+   "id": "pairs_10",
+   "category": "collection",
+   "name": "Collector",
+   "description": "Discover 10 new petal-rarity pairs.",
+   "difficulty": "easy",
+   "metric": "pairs_discovered",
+   "threshold": 10,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 15
+  },
+  {
+   "id": "pairs_50",
+   "category": "collection",
+   "name": "Curator",
+   "description": "Discover 50 new petal-rarity pairs.",
+   "difficulty": "medium",
+   "metric": "pairs_discovered",
+   "threshold": 50,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 16
+  },
+  {
+   "id": "pairs_150",
+   "category": "collection",
+   "name": "Pair Hunter",
+   "description": "Discover 150 new petal-rarity pairs.",
+   "difficulty": "hard",
+   "metric": "pairs_discovered",
+   "threshold": 150,
+   "cosmetics": [
+    "bg_vault"
+   ],
+   "hidden": false,
+   "order": 17
+  },
+  {
+   "id": "pairs_400",
+   "category": "collection",
+   "name": "Grand Archivist",
+   "description": "Discover 400 new petal-rarity pairs.",
+   "difficulty": "legendary",
+   "metric": "pairs_discovered",
+   "threshold": 400,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 18
+  },
+  {
+   "id": "craft_1",
+   "category": "crafting",
+   "name": "First Craft",
+   "description": "Complete your first successful craft.",
+   "difficulty": "easy",
+   "metric": "crafts_success",
+   "threshold": 1,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 19
+  },
+  {
+   "id": "craft_10",
+   "category": "crafting",
+   "name": "Apprentice",
+   "description": "Complete 10 successful crafts.",
+   "difficulty": "easy",
+   "metric": "crafts_success",
+   "threshold": 10,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 20
+  },
+  {
+   "id": "craft_50",
+   "category": "crafting",
+   "name": "Alchemist",
+   "description": "Complete 50 successful crafts.",
+   "difficulty": "medium",
+   "metric": "crafts_success",
+   "threshold": 50,
+   "cosmetics": [
+    "bg_ember",
+    "badge_alchemist"
+   ],
+   "hidden": false,
+   "order": 21
+  },
+  {
+   "id": "craft_250",
+   "category": "crafting",
+   "name": "Master Alchemist",
+   "description": "Complete 250 successful crafts.",
+   "difficulty": "hard",
+   "metric": "crafts_success",
+   "threshold": 250,
+   "cosmetics": [
+    "frame_forge",
+    "title_alchemist"
+   ],
+   "hidden": false,
+   "order": 22
+  },
+  {
+   "id": "craft_1000",
+   "category": "crafting",
+   "name": "Grand Forgemaster",
+   "description": "Complete 1,000 successful crafts.",
+   "difficulty": "legendary",
+   "metric": "crafts_success",
+   "threshold": 1000,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 23
+  },
+  {
+   "id": "craft_eternal",
+   "category": "crafting",
+   "name": "Against the Odds",
+   "description": "Craft an Eternal petal.",
+   "difficulty": "legendary",
+   "metric": "crafted_eternal",
+   "threshold": 1,
+   "cosmetics": [],
+   "hidden": true,
+   "order": 24
+  },
+  {
+   "id": "trivia_1",
+   "category": "trivia",
+   "name": "Quick Study",
+   "description": "Answer your first question correctly.",
+   "difficulty": "easy",
+   "metric": "trivia_correct",
+   "threshold": 1,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 25
+  },
+  {
+   "id": "trivia_25",
+   "category": "trivia",
+   "name": "Curious Mind",
+   "description": "Answer 25 questions correctly.",
+   "difficulty": "easy",
+   "metric": "trivia_correct",
+   "threshold": 25,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 26
+  },
+  {
+   "id": "trivia_100",
+   "category": "trivia",
+   "name": "Trivia Regular",
+   "description": "Answer 100 questions correctly.",
+   "difficulty": "medium",
+   "metric": "trivia_correct",
+   "threshold": 100,
+   "cosmetics": [
+    "bg_library",
+    "badge_quiz"
+   ],
+   "hidden": false,
+   "order": 27
+  },
+  {
+   "id": "trivia_500",
+   "category": "trivia",
+   "name": "Florr Scholar",
+   "description": "Answer 500 questions correctly.",
+   "difficulty": "hard",
+   "metric": "trivia_correct",
+   "threshold": 500,
+   "cosmetics": [
+    "frame_scholar",
+    "title_quizmaster"
+   ],
+   "hidden": false,
+   "order": 28
+  },
+  {
+   "id": "trivia_1500",
+   "category": "trivia",
+   "name": "Walking Encyclopedia",
+   "description": "Answer 1,500 questions correctly.",
+   "difficulty": "legendary",
+   "metric": "trivia_correct",
+   "threshold": 1500,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 29
+  },
+  {
+   "id": "trivia_expert_10",
+   "category": "trivia",
+   "name": "Expert Witness",
+   "description": "Answer 10 Expert questions correctly.",
+   "difficulty": "hard",
+   "metric": "trivia_correct_expert",
+   "threshold": 10,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 30
+  },
+  {
+   "id": "trivia_expert_50",
+   "category": "trivia",
+   "name": "Beyond Expert",
+   "description": "Answer 50 Expert questions correctly.",
+   "difficulty": "legendary",
+   "metric": "trivia_correct_expert",
+   "threshold": 50,
+   "cosmetics": [],
+   "hidden": true,
+   "order": 31
+  },
+  {
+   "id": "level_5",
+   "category": "progression",
+   "name": "Sprouting",
+   "description": "Reach level 5.",
+   "difficulty": "easy",
+   "metric": "level",
+   "threshold": 5,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 32
+  },
+  {
+   "id": "level_10",
+   "category": "progression",
+   "name": "Blooming",
+   "description": "Reach level 10.",
+   "difficulty": "easy",
+   "metric": "level",
+   "threshold": 10,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 33
+  },
+  {
+   "id": "level_20",
+   "category": "progression",
+   "name": "Flourishing",
+   "description": "Reach level 20.",
+   "difficulty": "medium",
+   "metric": "level",
+   "threshold": 20,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 34
+  },
+  {
+   "id": "level_35",
+   "category": "progression",
+   "name": "Deep Roots",
+   "description": "Reach level 35.",
+   "difficulty": "hard",
+   "metric": "level",
+   "threshold": 35,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 35
+  },
+  {
+   "id": "level_50",
+   "category": "progression",
+   "name": "Halfway to Legend",
+   "description": "Reach level 50.",
+   "difficulty": "hard",
+   "metric": "level",
+   "threshold": 50,
+   "cosmetics": [
+    "badge_veteran"
+   ],
+   "hidden": false,
+   "order": 36
+  },
+  {
+   "id": "level_75",
+   "category": "progression",
+   "name": "Towering",
+   "description": "Reach level 75.",
+   "difficulty": "legendary",
+   "metric": "level",
+   "threshold": 75,
+   "cosmetics": [],
+   "hidden": false,
+   "order": 37
+  },
+  {
+   "id": "level_100",
+   "category": "progression",
+   "name": "Century",
+   "description": "Reach level 100.",
+   "difficulty": "legendary",
+   "metric": "level",
+   "threshold": 100,
+   "cosmetics": [
+    "title_legend"
+   ],
+   "hidden": false,
+   "order": 38
+  }
+ ],
+ "metrics": [
+  "packs_opened",
+  "crafts_success",
+  "crafted_eternal",
+  "trivia_correct",
+  "trivia_correct_easy",
+  "trivia_correct_medium",
+  "trivia_correct_hard",
+  "trivia_correct_expert",
+  "pairs_discovered",
+  "obtained_common",
+  "obtained_unusual",
+  "obtained_rare",
+  "obtained_epic",
+  "obtained_legendary",
+  "obtained_mythic",
+  "obtained_ultra",
+  "obtained_super",
+  "obtained_eternal",
+  "obtained_unique",
+  "obtained_holographic",
+  "obtained_golden",
+  "level"
+ ]
+}
