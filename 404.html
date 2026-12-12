@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Florr Gacha</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Pass 2.4: GitHub Pages serves this file for unknown paths. A shared link such as /florr-gacha/player/<public-id> is
+     forwarded to the single-page app route #player/<public-id>. Only a canonical UUID is accepted; anything else goes to the home page. -->
+<script>
+(function(){var p=location.pathname,m=/^(.*\/)player\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\/?$/.exec(p);
+ location.replace(m?m[1]+"#player/"+m[2].toLowerCase():(p.replace(/[^\/]*$/,"")||"/"))})();
+</script></head><body><p>Redirecting… <a href="./">Open Florr Gacha</a></p></body></html>
