@@ -8,7 +8,7 @@ var LB={
  unique:{label:"Unique Collection",desc:"Number of Unique cards currently owned.",main:function(r){return[fmt(r.unique_cards),"Unique"]}},
  level:{label:"Player Level",desc:"Level and total XP. Ties go to whoever reached that XP first.",main:function(r){return["Level "+fmt(r.level),fmtXpT(r.xp_tenths)+" XP"]}},
 completion:{label:"Collection Completion",desc:"Distinct petal-rarity combinations owned (duplicates and finishes count once).",main:function(r){return[fmt(r.distinct_combos),"pairs"]}}};
-var cat="value",offset=0,total=0,seq=0,myName=null,pageSize=C.leaderboard.pageSize;
+var cat="value",offset=0,total=0,seq=0,myName=null,pageSize=C.leaderboard.pageSize,levelCosmetics={};
 function fmt(n){return Number(n).toLocaleString("en-US")}
 function fmtXpT(t){return window.Progression?Progression.fmtXp(t):String(Math.floor(t/10))}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
@@ -34,17 +34,19 @@ async function checkSession(session){
 function tabs(){var t=$("lbTabs");t.innerHTML="";C.leaderboard.categories.forEach(function(k){var b=el("button",k===cat?"on":"",LB[k].label);b.type="button";b.setAttribute("role","tab");b.onclick=function(){cat=k;offset=0;tabs();loadLb()};t.appendChild(b)});$("lbDesc").textContent=LB[cat].desc}
 function openPlayer(name,publicId){location.hash="#player/"+(publicId||encodeURIComponent(name))}
 function subStats(r){var w=el("div","lb-sub");if(r.level!==undefined&&r.public_id){var sp0=el("span","");sp0.appendChild(el("i","","Total XP"));sp0.appendChild(document.createTextNode(" "+fmtXpT(r.xp_tenths)));w.appendChild(sp0);return w}[["Score",r.score],["Cards",r.total_cards],["Unique",r.unique_cards],["Pairs",r.distinct_combos]].forEach(function(x){var sp=el("span","");sp.appendChild(el("i","",x[0]));sp.appendChild(document.createTextNode(" "+fmt(x[1])));w.appendChild(sp)});return w}
-function podiumTile(r,place){var d=el("div","pod p"+place);d.tabIndex=0;d.setAttribute("role","link");d.appendChild(el("div","pod-medal","#"+place));d.appendChild(el("div","pod-name",r.username));var m=LB[cat].main(r);d.appendChild(el("div","pod-main",m[0]));d.appendChild(el("div","pod-unit",m[1]));d.appendChild(subStats(r));d.onclick=function(){openPlayer(r.username,r.public_id)};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(r.username,r.public_id)}};return d}
+function avatarForLevel(r){if(cat!=="level"||!window.ProfileCard)return null;var f=levelCosmetics[r.frame_id],de=levelCosmetics[r.avatar_deco_id],url=r.has_avatar&&r.public_id&&C.supabase&&C.supabase.url?C.supabase.url+"/functions/v1/serve-avatar?public_id="+encodeURIComponent(r.public_id):null;return ProfileCard.avatar(r.username,f,{deco:de,avatarUrl:url})}
+function bgForLevel(node,r){var bg=cat==="level"&&levelCosmetics[r.background_id];if(bg&&bg.asset_path&&/^assets\/[a-z0-9/_-]+\.(webp|png|jpg)$/i.test(bg.asset_path)){node.style.backgroundImage="linear-gradient(90deg,var(--p),rgba(0,0,0,.22)),url(\""+bg.asset_path+"\")";node.style.backgroundSize="cover";node.style.backgroundPosition="center"}}
+function podiumTile(r,place){var d=el("div","pod p"+place);d.tabIndex=0;d.setAttribute("role","link");bgForLevel(d,r);d.appendChild(el("div","pod-medal","#"+place));var av=avatarForLevel(r);if(av)d.appendChild(av);d.appendChild(el("div","pod-name",r.username));var m=LB[cat].main(r);d.appendChild(el("div","pod-main",m[0]));d.appendChild(el("div","pod-unit",m[1]));d.appendChild(subStats(r));d.onclick=function(){openPlayer(r.username,r.public_id)};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(r.username,r.public_id)}};return d}
 function row(r){
- var d=el("div","lb-row"+(myName&&r.username.toLowerCase()===myName.toLowerCase()?" me":""));d.tabIndex=0;d.setAttribute("role","link");
- var m=LB[cat].main(r);d.appendChild(el("div","lb-rank","#"+fmt(r.rank)));d.appendChild(el("div","lb-name",r.username));d.appendChild(el("div","lb-main",m[0]+" "+m[1]));
+ var d=el("div","lb-row"+(myName&&r.username.toLowerCase()===myName.toLowerCase()?" me":""));d.tabIndex=0;d.setAttribute("role","link");bgForLevel(d,r);
+ var m=LB[cat].main(r);d.appendChild(el("div","lb-rank","#"+fmt(r.rank)));var nm=el("div","lb-name");var av=avatarForLevel(r);if(av)nm.appendChild(av);nm.appendChild(document.createTextNode(r.username));d.appendChild(nm);d.appendChild(el("div","lb-main",m[0]+" "+m[1]));
  d.appendChild(subStats(r));
- d.onclick=function(){openPlayer(r.username)};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(r.username)}};return d}
+ d.onclick=function(){openPlayer(r.username,r.public_id)};d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(r.username,r.public_id)}};return d}
 async function loadLb(){
  var my=++seq,box=$("lbList");box.innerHTML="";box.appendChild(Kit.spinner("Loading leaderboard…"));$("lbPrev").disabled=$("lbNext").disabled=true;
  if(!cloudOn()){box.innerHTML="";box.appendChild(Kit.errorBox("Supabase is not configured."));return}
  try{
-  var rows;if(cat==="level"){var lv=await Cloud.levelLeaderboard(pageSize,offset);rows=(lv.players||[]).map(function(x){x.total_players=lv.total;return x})}else rows=await Cloud.loadLeaderboard(cat,pageSize,offset);if(my!==seq)return;
+  var rows;if(cat==="level"){var both=await Promise.all([Cloud.levelLeaderboard(pageSize,offset),Cloud.cosmeticCatalog()]);var lv=both[0];levelCosmetics=Progression.catalogMap(both[1]);rows=(lv.players||[]).map(function(x){x.total_players=lv.total;return x})}else{levelCosmetics={};rows=await Cloud.loadLeaderboard(cat,pageSize,offset)}if(my!==seq)return;
   box.innerHTML="";total=rows.length?Number(rows[0].total_players):0;
   if(!rows.length){box.appendChild(el("p","note",offset?"No more players.":"No players on the leaderboard yet."))}
   var pod=$("lbPodium"),rest=rows;pod.innerHTML="";pod.hidden=true;

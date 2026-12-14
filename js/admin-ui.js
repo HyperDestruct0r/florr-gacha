@@ -6,6 +6,7 @@
 var K=Kit,el=K.el,$=function(i){return document.getElementById(i)},AI=AdminImport;
 var S={perms:{is_admin:false,is_owner:false},checked:false,loading:false,qFile:null,qText:null,busy:false,analysis:null,strict:false,result:null,showAll:false,built:false};
 var SHOW_LIMIT=40;
+var O={query:"",players:[],catalog:[],busy:false,error:"",loaded:false};
 
 function allowed(){return !!S.perms.is_admin}
 
@@ -28,7 +29,7 @@ async function refresh(){
  catch(_){S.perms={is_admin:false,is_owner:false}}
  S.loading=false;S.checked=true;applyPermissions();if(allowed()&&window.UIKit&&UIKit.current()==="admin")render();
 }
-function onSignOut(){S.perms={is_admin:false,is_owner:false};S.checked=true;applyPermissions()}
+function onSignOut(){S.perms={is_admin:false,is_owner:false};S.checked=true;O.players=[];O.catalog=[];O.query="";applyPermissions()}
 
 // ---------------- page ----------------
 function onShow(){if(!allowed()){if(window.UIKit)UIKit.show("gacha");return}render()}
@@ -49,7 +50,41 @@ function render(){
  page.appendChild(role);
 
  if(S.perms.is_owner&&window.ThemeManagerUI&&window.ThemeKit)page.appendChild(ThemeManagerUI.panel());
+ if(S.perms.is_owner)page.appendChild(ownerCosmeticsPanel());
  page.appendChild(importerPanel());
+}
+
+
+function ownerCosmeticsPanel(){
+ var p=el("div","panel");p.id="ownerCosmeticsPanel";var h=el("div","panel-head");h.appendChild(el("h3","","Owner Cosmetic Management"));p.appendChild(h);
+ p.appendChild(el("p","note","Owner-only tools. Search by username to inspect owned cosmetics, grant an item, or disable a public avatar. The server independently verifies owner permission for every action."));
+ var row=el("div","bar"),inp=document.createElement("input");inp.type="search";inp.placeholder="Search username (at least 2 characters)";inp.value=O.query;inp.maxLength=16;inp.autocomplete="off";inp.oninput=function(){O.query=inp.value;b.disabled=O.busy||O.query.trim().length<2};row.appendChild(inp);
+ var b=el("button","primary","Search players");b.type="button";b.disabled=O.busy||O.query.trim().length<2;b.onclick=ownerSearch;row.appendChild(b);p.appendChild(row);
+ if(O.error)p.appendChild(el("p","note",O.error));
+ if(O.busy)p.appendChild(el("p","note","Working…"));
+ O.players.forEach(function(pl){
+  var box=el("div","adm-preview"),head=el("div","bar");head.appendChild(el("b","",pl.username));head.appendChild(el("span","note",pl.has_avatar?"Custom avatar active":(pl.avatar_disabled?"Avatar disabled":"Default avatar")));box.appendChild(head);
+  var owned=(pl.owned_cosmetics||[]).map(function(x){return x.name+" ("+x.kind+")"}).join(", ");box.appendChild(el("p","note",owned?"Owned: "+owned:"No cosmetics owned."));
+  var controls=el("div","bar"),sel=document.createElement("select");sel.setAttribute("aria-label","Cosmetic to grant to "+pl.username);
+  O.catalog.forEach(function(c){var op=document.createElement("option");op.value=c.id;op.textContent=c.name+" · "+c.kind;sel.appendChild(op)});
+  var grant=el("button","ghost","Grant cosmetic");grant.type="button";grant.disabled=O.busy||!O.catalog.length;grant.onclick=function(){ownerGrant(pl,sel.value)};controls.appendChild(sel);controls.appendChild(grant);
+  if(pl.has_avatar){var dis=el("button","danger","Disable avatar");dis.type="button";dis.disabled=O.busy;dis.onclick=function(){ownerDisable(pl)};controls.appendChild(dis)}
+  box.appendChild(controls);p.appendChild(box);
+ });
+ return p;
+}
+async function ownerSearch(){
+ if(!S.perms.is_owner||O.busy)return;O.busy=true;O.error="";render();
+ try{if(!O.catalog.length)O.catalog=(await Cloud.cosmeticCatalog()).filter(function(c){return c.active!==false});var r=await Cloud.ownerSearchPlayers(O.query);O.players=(r&&r.players)||[];if(!O.players.length)O.error="No matching players found.";O.loaded=true}
+ catch(e){O.error=(e&&e.message)||"Owner search failed.";O.players=[]}O.busy=false;render();
+}
+async function ownerGrant(player,cosmeticId){
+ if(!S.perms.is_owner||O.busy||!cosmeticId)return;var yes=await K.confirm("Grant this cosmetic to "+player.username+"? This cannot be undone from this panel.",{title:"Grant Cosmetic",confirmLabel:"Grant"});if(!yes)return;
+ O.busy=true;O.error="";render();try{await Cloud.ownerGrantCosmetic(player.user_id,cosmeticId,"owner_panel");K.toast("Cosmetic granted.","success");var r=await Cloud.ownerSearchPlayers(O.query);O.players=(r&&r.players)||[]}catch(e){O.error=(e&&e.message)||"Grant failed.";K.toast(O.error,"error")}O.busy=false;render();
+}
+async function ownerDisable(player){
+ if(!S.perms.is_owner||O.busy)return;var yes=await K.confirm("Disable the uploaded avatar for "+player.username+"? Their profile will use the default avatar.",{title:"Disable Avatar",confirmLabel:"Disable"});if(!yes)return;
+ O.busy=true;O.error="";render();try{await Cloud.ownerDisableAvatar(player.user_id);K.toast("Avatar disabled.","success");var r=await Cloud.ownerSearchPlayers(O.query);O.players=(r&&r.players)||[]}catch(e){O.error=(e&&e.message)||"Avatar moderation failed.";K.toast(O.error,"error")}O.busy=false;render();
 }
 
 function fileRow(id,label,hint,which){

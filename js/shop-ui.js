@@ -47,7 +47,7 @@ function render(){
  if(!signed){var b=el("button","primary","Sign in");b.type="button";b.onclick=function(){UIKit.show("profile")};var box=$("shopEmpty");box.innerHTML="";box.appendChild(K.empty("shop","Sign in to use the shop","Stars, packs and the Petal Market belong to your account.",b));return}
  var ld=$("shopLoading");ld.innerHTML="";
  if(S.error&&!S.data){ld.appendChild(K.errorBox("Could not load the shop: "+S.error,function(){load()}));}
- renderPacks();renderMarket();renderCap();
+ renderPacks();renderMarket();renderCap();renderCosmetics();
 }
 
 // ---------------- Pack Shop ----------------
@@ -235,3 +235,37 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&UIK
 if(window.UIKit&&UIKit.isSigned())onState();
 window.ShopUI={onShow:onShow,onState:onState,onSignOut:onSignOut,sell:sell,setBalance:setBalance,reload:load,getState:function(){return S.data}};
 })();
+
+async function renderCosmetics(){
+ var box=$("cosShop");if(!box)return;
+ box.innerHTML="";box.appendChild(Kit.spinner("Loading cosmetics…"));
+ try{
+  var d=await Cloud.getMyCosmetics();
+  box.innerHTML="";
+  var kinds=[["frame","Frames"],["avatar_deco","Avatar Decorations"],["background","Profile Card Decorations"]];
+  kinds.forEach(function(k){
+   var sec=el("div");sec.appendChild(el("h4","",k[1]));
+   var grid=el("div","cos-grid");
+   (d.cosmetics||[]).filter(function(c){return c.kind===k[0] && c.purchasable}).forEach(function(c){
+    var cell=el("div","cos"+(c.owned?" on":""));
+    cell.appendChild(el("b","",c.name));
+    if(c.asset_path){var img=el("img");img.src=c.asset_path;img.style.maxWidth="64px";img.style.maxHeight="64px";cell.appendChild(img)}
+    var price=el("div","price");price.innerHTML=c.price_stars===0?"Free":(STAR+"<b>"+fmt(c.price_stars)+"</b>");
+    cell.appendChild(price);
+    if(c.owned){cell.appendChild(el("span","note","Owned"))}
+    else{
+     var btn=el("button","primary","Buy");btn.type="button";
+     btn.onclick=async function(){
+      btn.disabled=true;
+      try{await Cloud.buyCosmetic(c.id);K.toast("Purchased "+c.name,"success");renderCosmetics();if(window.ShopUI)ShopUI.load({quiet:true})}
+      catch(e){K.toast(e.message||"Purchase failed","error");btn.disabled=false}
+     };
+     cell.appendChild(btn);
+    }
+    grid.appendChild(cell);
+   });
+   sec.appendChild(grid);box.appendChild(sec);
+  });
+ }catch(e){box.innerHTML="";box.appendChild(Kit.errorBox("Could not load cosmetics: "+e.message,renderCosmetics))}
+}
+

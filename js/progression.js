@@ -24,14 +24,63 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==und
 
 // ---- DOM profile card -------------------------------------------------------------------------------------------------
 // data: public/own profile object {username, progress, equipped, stats}; cat: id -> cosmetic; o: {completionPct, compact}
-function avatar(name,frame){var a=el("span","pc-avatar",(name||"?").charAt(0).toUpperCase());a.setAttribute("aria-hidden","true");if(frame)a.style.cssText=frameCss(frame.style);return a}
+function fetchAvatarImage(img,url,fallback){
+ if(typeof fetch!=="function"||!window.URL||!URL.createObjectURL){img.src=url;return}
+ var key=(window.CONFIG&&CONFIG.supabase&&CONFIG.supabase.publishableKey)||"";
+ fetch(url,{headers:key?{apikey:key}:{}}).then(function(res){if(!res.ok)throw new Error("avatar unavailable");return res.blob()}).then(function(blob){
+  var objectUrl=URL.createObjectURL(blob);img.onload=function(){URL.revokeObjectURL(objectUrl)};img.onerror=function(){URL.revokeObjectURL(objectUrl);var host=img.parentNode;img.remove();if(host&&!host.textContent)host.textContent=fallback};img.src=objectUrl;
+ }).catch(function(){var host=img.parentNode;if(host){img.remove();if(!host.textContent)host.textContent=fallback}});
+}
+function avatar(name,frame,opts){
+ opts=opts||{};
+ var wrap=el("span","pc-avatar-wrap");
+ wrap.setAttribute("aria-hidden","true");
+ var a=el("span","pc-avatar",(name||"?").charAt(0).toUpperCase());
+ if(opts.avatarUrl){
+  var img=el("img","pc-avatar-img");
+  img.alt="";
+  img.onerror=function(){img.remove();};
+  a.textContent="";
+  a.appendChild(img);
+  fetchAvatarImage(img,opts.avatarUrl,(name||"?").charAt(0).toUpperCase());
+ }
+ if(frame){
+  if(frame.asset_path){
+   var fimg=el("img","pc-frame-img");
+   fimg.src=frame.asset_path;
+   fimg.alt="";
+   wrap.appendChild(fimg);
+  }else{
+   a.style.cssText=frameCss(frame.style);
+  }
+ }
+ wrap.appendChild(a);
+ if(opts.deco&&opts.deco.asset_path){
+  var dimg=el("img","pc-deco-img");
+  dimg.src=opts.deco.asset_path;
+  dimg.alt="";
+  wrap.appendChild(dimg);
+ }
+ return wrap;
+}
 function render(data,cat,o){
  o=o||{};var eq=data.equipped||{},pr=data.progress||{},st=data.stats||{};
  var frame=pick(cat,eq.frame_id,"frame"),bg=pick(cat,eq.background_id,"background"),badge=pick(cat,eq.badge_id,"badge"),title=pick(cat,eq.title_id,"title");
+ var deco=pick(cat,eq.avatar_deco_id,"avatar_deco");
  var card=el("article","pc"+(o.compact?" compact":""));card.setAttribute("aria-label",data.username+", level "+pr.level);
- card.style.cssText=bgCss(bg&&bg.style)+";"+(frame?frameCss(frame.style):"");
+ var bgStyle = "";
+ if(bg&&bg.asset_path){
+  bgStyle = "background-image:url("+bg.asset_path+");background-size:cover;background-position:center;";
+ }else{
+  bgStyle = bgCss(bg&&bg.style);
+ }
+ card.style.cssText=bgStyle+(frame&&!frame.asset_path?frameCss(frame.style):"");
  if(bg&&bg.style&&bg.style.pattern&&bg.style.pattern!=="none")card.classList.add("pat-"+(bg.style.pattern==="dots"?"dots":"diag"));
- var top=el("div","pc-top");top.appendChild(avatar(data.username,frame));
+ var avatarUrl = null;
+ if(data.has_avatar && data.public_id && window.C && C.supabase && C.supabase.url){
+  avatarUrl = C.supabase.url + "/functions/v1/serve-avatar?public_id=" + encodeURIComponent(data.public_id);
+ }
+ var top=el("div","pc-top");top.appendChild(avatar(data.username,frame,{avatarUrl:avatarUrl,deco:deco}));
  var who=el("div","pc-who"),nm=el("div","pc-name");nm.appendChild(el("span","pc-user",data.username));
  if(badge){var b=el("span","pc-badge",(badge.style&&badge.style.glyph)||"\u2605");b.style.color=color(badge.style&&badge.style.color);b.title=badge.name;b.setAttribute("role","img");b.setAttribute("aria-label",badge.name+" badge");nm.appendChild(b)}
  who.appendChild(nm);

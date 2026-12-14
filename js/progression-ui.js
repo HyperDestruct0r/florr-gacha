@@ -41,7 +41,7 @@ pages.profile=async function(){
  var host=$("profCardHost");if(!host)return;host.innerHTML="";if(!cloudOn()||!signedIn())return;
  try{await loadCatalog();var m=await getMine(),name=$("accountUsername").textContent||"Player";
   var pc=el("div","panel");pc.appendChild(el("h3","","Your profile card"));
-  pc.appendChild(ProfileCard.render({username:name,progress:{level:m.level,into_level_tenths:m.into_level_tenths,needed_tenths:m.needed_tenths},equipped:m.equipped,stats:{score:m.score,packs_opened:m.packs_opened}},cat,{completionPct:pct(m.distinct_pairs),petalName:petalName}));
+  pc.appendChild(ProfileCard.render({username:name,progress:{level:m.level,into_level_tenths:m.into_level_tenths,needed_tenths:m.needed_tenths},equipped:m.equipped,stats:{score:m.score,packs_opened:m.packs_opened},public_id:m.public_id,has_avatar:true},cat,{completionPct:pct(m.distinct_pairs),petalName:petalName}));
   var b=el("div","bar");[["Customize","customize"],["Achievements","achievements"]].forEach(function(x){var q=el("button","",x[0]);q.type="button";q.setAttribute("data-p",x[1]);b.appendChild(q)});
   host.appendChild(pc);pc.appendChild(b)
  }catch(e){host.appendChild(K.errorBox("Could not load your profile card: "+errMsg(e),pages.profile))}};
@@ -50,8 +50,9 @@ pages.profile=async function(){
 var dir={q:"",offset:0,size:24,seq:0,timer:null};
 function personRow(p){
  var d=el("div","pl-row");d.tabIndex=0;d.setAttribute("role","link");
- var fr=cat[p.frame_id],bd=cat[p.badge_id],tt=cat[p.title_id];
- d.appendChild(ProfileCard.avatar(p.username,fr));
+ var fr=cat[p.frame_id],bd=cat[p.badge_id],tt=cat[p.title_id],deco=cat[p.avatar_deco_id],bg=cat[p.background_id];
+ d.appendChild(ProfileCard.avatar(p.username,fr,{deco:deco,avatarUrl:p.has_avatar&&p.public_id&&C.supabase&&C.supabase.url?C.supabase.url+"/functions/v1/serve-avatar?public_id="+encodeURIComponent(p.public_id):null}));
+ if(bg&&bg.asset_path&&/^assets\/[a-z0-9/_-]+\.(webp|png|jpg)$/i.test(bg.asset_path)){d.style.backgroundImage="linear-gradient(90deg,var(--p),rgba(0,0,0,.18)),url(\""+bg.asset_path+"\")";d.style.backgroundSize="cover";d.style.backgroundPosition="center";}
  var w=el("div","pl-who"),n=el("div","pl-name");n.appendChild(el("b","",p.username));
  if(bd){var g=el("span","pc-badge",(bd.style&&bd.style.glyph)||"\u2605");g.style.color=P.safeColor(bd.style&&bd.style.color);g.title=bd.name;n.appendChild(g)}
  w.appendChild(n);if(tt){var t=el("small","",tt.name);t.style.color=P.safeColor(tt.style&&tt.style.color,"#e6b85c");w.appendChild(t)}
@@ -122,7 +123,7 @@ pages.achievements=async function(){
  }catch(e){host.innerHTML="";host.appendChild(K.errorBox("Could not load achievements: "+errMsg(e),pages.achievements))}};
 
 // ---------------- Customization ----------------
-var draft=null,own=null,KINDS=[["frame","Profile frame"],["background","Background"],["badge","Badge"],["title","Title"]];
+var draft=null,own=null,KINDS=[["frame","Profile frame"],["background","Card decoration"],["avatar_deco","Avatar decoration"],["badge","Badge"],["title","Title"]];
 function ownedPetals(){var s=UIKit.getState(),out=[];Object.keys(s.inventory||{}).forEach(function(k){var e=s.inventory[k];out.push({petal_id:e.petalId,rarity:e.rarity,finish:e.finish})});
  var ri=function(r){return C.rarities.indexOf(r)};return out.sort(function(a,b){return ri(b.rarity)-ri(a.rarity)||petalName(a.petal_id).localeCompare(petalName(b.petal_id))})}
 function petalKey(x){return x.petal_id+"|"+x.rarity+"|"+x.finish}
@@ -130,9 +131,9 @@ pages.customize=async function(){
  var host=$("custBody");host.innerHTML="";if(!cloudOn()||!signedIn()){gate(host,"customize your profile");return}
  host.appendChild(K.spinner("Loading your cosmetics\u2026"));
  try{await loadCatalog();var d=await Cloud.getMyCosmetics(),m=await Cloud.getMyProgression();own=d;mine=m;host.innerHTML="";
-  var e=d.equipped||{};draft={frame:e.frame_id,background:e.background_id,badge:e.badge_id,title:e.title_id,featured:e.featured||null,showcase:(d.showcase||[]).map(function(x){return{petal_id:x.petal_id,rarity:x.rarity,finish:x.finish}})};
+  var e=d.equipped||{};draft={frame:e.frame_id,background:e.background_id,avatar_deco:e.avatar_deco_id,badge:e.badge_id,title:e.title_id,featured:e.featured||null,showcase:(d.showcase||[]).map(function(x){return{petal_id:x.petal_id,rarity:x.rarity,finish:x.finish}})};
   var name=$("accountUsername").textContent||"Player",prev=el("div","panel cust-prev");prev.appendChild(el("h3","","Preview"));var slot=el("div");prev.appendChild(slot);host.appendChild(prev);
-  function repaint(){slot.innerHTML="";slot.appendChild(ProfileCard.render({username:name,progress:{level:m.level,into_level_tenths:m.into_level_tenths,needed_tenths:m.needed_tenths},equipped:{frame_id:draft.frame,background_id:draft.background,badge_id:draft.badge,title_id:draft.title,featured:draft.featured},stats:{score:m.score,packs_opened:m.packs_opened}},cat,{completionPct:pct(m.distinct_pairs),petalName:petalName}))}
+  function repaint(){slot.innerHTML="";slot.appendChild(ProfileCard.render({username:name,progress:{level:m.level,into_level_tenths:m.into_level_tenths,needed_tenths:m.needed_tenths},equipped:{frame_id:draft.frame,background_id:draft.background,avatar_deco_id:draft.avatar_deco,badge_id:draft.badge,title_id:draft.title,featured:draft.featured},stats:{score:m.score,packs_opened:m.packs_opened},public_id:m.public_id,has_avatar:true},cat,{completionPct:pct(m.distinct_pairs),petalName:petalName}))}
   KINDS.forEach(function(k){
    var pn=el("div","panel");pn.appendChild(el("h3","",k[1]));var grid=el("div","cos-grid");
    var optional=k[0]==="badge"||k[0]==="title";
@@ -155,8 +156,39 @@ pages.customize=async function(){
    add.innerHTML="";add.appendChild(new Option("Add a favorite\u2026",""));owned.slice(0,400).forEach(function(x){if(!draft.showcase.some(function(y){return petalKey(y)===petalKey(x)}))add.appendChild(new Option(petalName(x.petal_id)+" \u00b7 "+x.rarity+(x.finish!=="Normal"?" "+x.finish:""),petalKey(x)))});add.disabled=draft.showcase.length>=6}
   add.onchange=function(){if(!add.value||draft.showcase.length>=6)return;var a=add.value.split("|");draft.showcase.push({petal_id:a[0],rarity:a[1],finish:a[2]});repFav()};
   pp.appendChild(add);pp.appendChild(fav);repFav();host.appendChild(pp);
+
+  // Avatar upload panel
+  var ap=el("div","panel");ap.appendChild(el("h3","","Custom avatar"));
+  ap.appendChild(el("p","note","PNG, JPEG or WebP. Max 2 MB, 1024×1024. Displayed in a circle. Animated images are not supported."));
+  var file=el("input");file.type="file";file.accept="image/png,image/jpeg,image/webp";
+  var upBtn=el("button","primary","Upload");upBtn.type="button";
+  var rst=el("button","","Restore default");rst.type="button";
+  upBtn.onclick=async function(){
+   if(!file.files||!file.files[0]){K.toast("Choose an image first.","error");return}
+   upBtn.disabled=true;
+   try{
+    var fd=new FormData();fd.append("file",file.files[0]);
+    var session=await Cloud.getSession();
+    var r=await fetch(C.supabase.url+"/functions/v1/upload-avatar",{method:"POST",headers:{"Authorization":"Bearer "+session.access_token,"apikey":C.supabase.publishableKey},body:fd});
+    var j=await r.json();
+    if(!r.ok)throw new Error(j.error||"Upload failed");
+    K.toast("Avatar uploaded.","success");repaint();
+   }catch(err){K.toast(err.message||"Upload failed","error")}
+   upBtn.disabled=false;
+  };
+  rst.onclick=async function(){
+   try{
+    var session=await Cloud.getSession();
+    var r=await fetch(C.supabase.url+"/functions/v1/upload-avatar",{method:"POST",headers:{"Authorization":"Bearer "+session.access_token,"apikey":C.supabase.publishableKey,"Content-Type":"application/json"},body:JSON.stringify({restore:true})});
+    var j=await r.json();
+    if(!r.ok)throw new Error(j.error||"Failed");
+    K.toast("Default avatar restored.","success");repaint();
+   }catch(err){K.toast(err.message||"Failed","error")}
+  };
+  ap.appendChild(file);ap.appendChild(upBtn);ap.appendChild(rst);host.appendChild(ap);
+
   var sv=el("div","panel bar"),btn=el("button","primary","Save changes"),msg=el("span","note");btn.type="button";msg.setAttribute("aria-live","polite");
-  btn.onclick=async function(){btn.disabled=true;msg.textContent="Saving\u2026";try{await Cloud.setCustomization(draft);mine=null;msg.textContent="Saved.";K.toast("Profile saved.","success")}catch(err){msg.textContent=errMsg(err);K.toast(errMsg(err),"error")}btn.disabled=false};
+  btn.onclick=async function(){btn.disabled=true;msg.textContent="Saving\u2026";try{await Cloud.setCustomization(draft);await Cloud.setAvatarDeco(draft.avatar_deco);mine=null;msg.textContent="Saved.";K.toast("Profile saved.","success")}catch(err){msg.textContent=errMsg(err);K.toast(errMsg(err),"error")}btn.disabled=false};
   sv.appendChild(btn);sv.appendChild(msg);host.appendChild(sv);repaint();
  }catch(e){host.innerHTML="";host.appendChild(K.errorBox("Could not load customization: "+errMsg(e),pages.customize))}};
 
