@@ -1,4 +1,4 @@
-
+#!/usr/bin/env python3
 """Deprecated screenshot reconstruction script.
 
 The original script contains a manually transcribed catalog and writes directly
