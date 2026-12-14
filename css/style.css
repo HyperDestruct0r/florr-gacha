@@ -227,7 +227,7 @@ html[data-motion=reduced] .ca-bar i{transition:none}
 .pod-medal{min-width:40px;height:40px;padding:0 8px;border-radius:20px;display:grid;place-items:center;font:800 16px var(--font);color:#1a1405;background:var(--m1);margin-bottom:6px}.pod-name{font-weight:800;font-size:17px;overflow-wrap:anywhere}.pod-main{font:800 24px var(--font);font-variant-numeric:tabular-nums;color:var(--m1)}.pod-unit{font-size:12px;color:var(--m);margin-bottom:6px}
 .pod:hover,.pod:focus{outline:0;border-color:var(--m1)}
 .lb-row{display:grid;grid-template-columns:56px 1fr auto;gap:2px 12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:var(--r-s)}.lb-row:hover,.lb-row:focus{background:var(--p2);outline:0}
-.lb-rank{font-weight:800;font-size:17px;color:var(--cy);font-variant-numeric:tabular-nums}.lb-name{font-weight:700;overflow-wrap:anywhere}.lb-main{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.lb-rank{font-weight:800;font-size:17px;color:var(--cy);font-variant-numeric:tabular-nums}.lb-name{font-weight:700;overflow-wrap:anywhere;display:flex;align-items:center;gap:9px}.lb-main{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .lb-sub{grid-column:2/4;color:var(--m);font-size:12px;display:flex;gap:6px 14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.lb-sub i{font-style:normal;opacity:.75}.pod .lb-sub{grid-column:auto;justify-content:center}
 .lb-row.me{background:rgba(var(--cy-rgb),.12);border-color:rgba(var(--cy-rgb),.3)}.lb-pager{justify-content:space-between;margin-top:10px}
 .lb-mine{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.lb-mine-panel{border-color:rgba(var(--cy-rgb),.4)}
@@ -409,3 +409,11 @@ html:not([data-theme=default]) .subtabs{padding:4px 6px;width:fit-content;max-wi
 .cust-prev{position:sticky;top:calc(var(--top) + 4px);z-index:5}
 @media(max-width:699px){.pl-row{grid-template-columns:auto 1fr auto}.pl-sc{display:none}.cust-prev{position:static}}
 @media(prefers-reduced-motion:reduce){.pc-bar i{transition:none}}
+
+/* Pass 2.5 avatar + cosmetic image support */
+.pc-avatar-wrap{position:relative;display:inline-flex;width:48px;height:48px;flex:none}
+.pc-avatar{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--bg);font-weight:700;font-size:22px;flex:none;border:2px solid var(--cy);overflow:hidden;position:relative;z-index:1}
+.pc-avatar-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.pc-frame-img{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);pointer-events:none;z-index:2}
+.pc-deco-img{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);pointer-events:none;z-index:3;object-fit:contain}
+.avatar.lg .pc-avatar,.avatar.lg{width:64px;height:64px}
