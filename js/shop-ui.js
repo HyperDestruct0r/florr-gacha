@@ -228,13 +228,21 @@ async function renderCosmetics(){
  var box=$("cosShop");if(!box)return;
  box.innerHTML="";box.appendChild(K.spinner("Loading cosmetics…"));
  try{
-  var d=await Cloud.getMyCosmetics();
+  // The ownership RPC intentionally omits catalogue-only fields such as price,
+  // purchasable, and asset_path. Load both sources and merge by cosmetic ID.
+  var results=await Promise.all([Cloud.getMyCosmetics(),Cloud.cosmeticCatalog()]);
+  var ownedData=results[0]||{},catalog=Array.isArray(results[1])?results[1]:[];
+  var ownership={};
+  (ownedData.cosmetics||[]).forEach(function(c){ownership[c.id]=!!c.owned});
+  var cosmetics=catalog.map(function(c){
+   return Object.assign({},c,{owned:!!ownership[c.id]});
+  });
   box.innerHTML="";
   var kinds=[["frame","Frames"],["avatar_deco","Avatar Decorations"],["background","Profile Card Decorations"]];
   kinds.forEach(function(k){
    var sec=el("div");sec.appendChild(el("h4","",k[1]));
    var grid=el("div","cos-grid");
-   (d.cosmetics||[]).filter(function(c){return c.kind===k[0] && c.purchasable}).forEach(function(c){
+   cosmetics.filter(function(c){return c.kind===k[0] && c.purchasable}).forEach(function(c){
     var cell=el("div","cos"+(c.owned?" on":""));
     cell.appendChild(el("b","",c.name));
     if(c.asset_path){var preview=el("img");preview.src=c.asset_path;preview.style.maxWidth="64px";preview.style.maxHeight="64px";preview.alt=c.name;cell.appendChild(preview)}
@@ -249,6 +257,7 @@ async function renderCosmetics(){
        await Cloud.buyCosmetic(c.id);
        K.toast("Purchased "+c.name,"success");
        await load({quiet:true});
+       await renderCosmetics();
       }catch(e){K.toast(e.message||"Purchase failed","error");btn.disabled=false}
      };
      cell.appendChild(btn);
