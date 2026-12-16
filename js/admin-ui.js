@@ -51,6 +51,7 @@ function render(){
 
  if(S.perms.is_owner&&window.ThemeManagerUI&&window.ThemeKit)page.appendChild(ThemeManagerUI.panel());
  if(S.perms.is_owner)page.appendChild(ownerCosmeticsPanel());
+ if(window.SecurityUI)page.appendChild(SecurityUI.adminPanel(S.perms));
  page.appendChild(importerPanel());
 }
 

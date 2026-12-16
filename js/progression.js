@@ -74,13 +74,20 @@ function render(data,cat,o){
  }else{
   bgStyle = bgCss(bg&&bg.style);
  }
- card.style.cssText=bgStyle+(frame&&!frame.asset_path?frameCss(frame.style):"");
+ card.style.cssText=bgStyle+(frame?(frame.asset_path?"border-color:transparent;":frameCss(frame.style)):"");
+ // A profile frame belongs to the whole card, not the avatar. Keep it as a
+ // transparent overlay so the card content and background remain independent.
+ if(frame&&frame.asset_path&&/^assets\/[a-z0-9/_-]+\.(webp|png)$/i.test(frame.asset_path)){
+  var frameArt=el("img","pc-frame-art");frameArt.src=frame.asset_path;frameArt.alt="";frameArt.setAttribute("aria-hidden","true");
+  frameArt.onerror=function(){frameArt.remove();card.style.borderColor=color(frame.style&&frame.style.border,"#42b9e8");card.style.boxShadow="0 0 10px "+color(frame.style&&frame.style.glow,"#42b9e8")+"55"};
+  card.appendChild(frameArt);
+ }
  if(bg&&bg.style&&bg.style.pattern&&bg.style.pattern!=="none")card.classList.add("pat-"+(bg.style.pattern==="dots"?"dots":"diag"));
  var avatarUrl = null;
  if(data.has_avatar && data.public_id && window.C && C.supabase && C.supabase.url){
   avatarUrl = C.supabase.url + "/functions/v1/serve-avatar?public_id=" + encodeURIComponent(data.public_id);
  }
- var top=el("div","pc-top");top.appendChild(avatar(data.username,frame,{avatarUrl:avatarUrl,deco:deco}));
+ var top=el("div","pc-top");top.appendChild(avatar(data.username,null,{avatarUrl:avatarUrl,deco:deco}));
  var who=el("div","pc-who"),nm=el("div","pc-name");nm.appendChild(el("span","pc-user",data.username));
  if(badge){var b=el("span","pc-badge",(badge.style&&badge.style.glyph)||"\u2605");b.style.color=color(badge.style&&badge.style.color);b.title=badge.name;b.setAttribute("role","img");b.setAttribute("aria-label",badge.name+" badge");nm.appendChild(b)}
  who.appendChild(nm);
@@ -114,6 +121,11 @@ function toSVG(data,cat,o){
  s+='<text x="24" y="132" font-family="sans-serif" font-size="12" fill="#9fb0cc">'+esc(fmtXp(pr.into_level_tenths||0)+" / "+fmtXp(pr.needed_tenths||0)+" XP \u00b7 "+p+"%")+'</text>';
  [["Collection score",Number(st.score||0).toLocaleString("en-US")],["Completion",o.completionPct==null?"\u2014":o.completionPct+"%"],["Packs opened",Number(st.packs_opened||0).toLocaleString("en-US")]].forEach(function(x,i){
   s+='<text x="'+(24+i*150)+'" y="170" font-family="sans-serif" font-size="11" fill="#9fb0cc">'+esc(x[0])+'</text><text x="'+(24+i*150)+'" y="196" font-family="sans-serif" font-size="20" font-weight="700" fill="#e8eefc">'+esc(x[1])+'</text>'});
+ if(frame&&frame.asset_path&&/^assets\/[a-z0-9/_-]+\.(webp|png)$/i.test(frame.asset_path)){
+  s+='<image href="'+esc(frame.asset_path)+'" x="0" y="0" width="480" height="220" preserveAspectRatio="none" pointer-events="none"/>';
+ }else if(frame){
+  s+='<rect x="2" y="2" width="476" height="216" rx="14" fill="none" stroke="'+color(fs.border)+'" stroke-width="'+Math.max(1,Math.min(6,Number(fs.width)||2))+'"/>';
+ }
  return s+'</svg>'}
 
 var API={formula:F,next:next,cumulative:cum,nextTenths:nextTenths,cumulativeTenths:cumTenths,levelForTenths:levelForTenths,progress:progress,fmtXp:fmtXp,fmtGain:fmtGain,
